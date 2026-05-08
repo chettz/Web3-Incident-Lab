@@ -1,0 +1,62 @@
+# Dependencies
+node_modules/
+
+# Next.js
+.next/
+out/
+
+# Build / cache
+.turbo/
+*.tsbuildinfo
+
+# Environment — 비밀·로컬 전용 (템플릿은 예: *.example 은 커밋)
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+.env*.local
+
+# Vercel
+.vercel
+
+# Debug / logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE / editor
+.idea/
+*.iml
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Optional: 로컬만 쓰는 VS Code 설정 (팀에서 공유하려면 아래 줄 제거)
+# .vscode/
+
+# 테스트 / 커버리지 (도입 시)
+coverage/
+.nyc_output/
+
+# 타입체크 캐시
+.eslintcache
+
+# 임시 / 백업
+*.tmp
+*.temp
+*.bak
+
+# 인증서·키 실수 업로드 방지
+*.pem
+*.key
+id_rsa
+*.p12

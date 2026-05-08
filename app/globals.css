@@ -1,0 +1,61 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    @apply border-base-300;
+  }
+
+  body {
+    @apply bg-base-100 text-base-content font-sans antialiased;
+    font-feature-settings: "cv11", "ss01";
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-semibold tracking-tight;
+  }
+}
+
+@layer components {
+  /* Minimal card — thin border, no shadow */
+  .card-minimal {
+    @apply bg-base-100 border border-base-300 p-5 hover:border-neutral/50 transition-colors duration-150;
+  }
+
+  /* Data label / badge */
+  .badge-vector {
+    @apply inline-block text-xs font-medium px-2 py-0.5 border border-base-300 text-base-content/70 uppercase tracking-wider;
+  }
+
+  /* Section divider */
+  .section-divider {
+    @apply border-t border-base-300 my-8;
+  }
+
+  /* Danger amount highlight */
+  .amount-danger {
+    @apply text-error font-semibold tabular-nums;
+  }
+
+  /* Minimal input */
+  .input-minimal {
+    @apply w-full border border-base-300 bg-base-100 px-3 py-2 text-sm text-base-content placeholder:text-base-content/40
+           focus:outline-none focus:border-primary transition-colors duration-150;
+  }
+
+  /* Minimal button — primary */
+  .btn-minimal {
+    @apply inline-flex items-center gap-2 border border-primary bg-primary px-4 py-2 text-sm font-medium
+           text-primary-content hover:opacity-90 active:opacity-100 transition-opacity duration-150 disabled:opacity-40
+           disabled:cursor-not-allowed;
+  }
+
+  /* Minimal button — secondary (outline) */
+  .btn-outline-minimal {
+    @apply inline-flex items-center gap-2 border border-base-300 bg-base-100 px-4 py-2 text-sm font-medium
+           text-base-content/90 hover:border-primary hover:text-base-content transition-colors duration-150;
+  }
+}
