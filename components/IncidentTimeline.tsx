@@ -8,6 +8,39 @@ import { TIMELINE_PAGE_SIZE } from "@/lib/incidents-query";
 
 const DATE_COL_CLASS = "w-[5.25rem] sm:w-24 shrink-0";
 
+function TimelineSkeleton() {
+  return (
+    <div className="relative" aria-busy>
+      <div
+        className="absolute top-5 bottom-5 w-px bg-base-300 left-[calc(5.25rem+0.75rem)] sm:left-[calc(6rem+0.75rem)]"
+        aria-hidden
+      />
+      <ul className="relative m-0 list-none p-0">
+        {Array.from({ length: 6 }).map((_, i) => (
+          <li
+            key={i}
+            className="relative flex items-center pb-10 last:pb-2"
+          >
+            <div className={`${DATE_COL_CLASS} flex justify-end pr-2 sm:pr-3`}>
+              <div className="h-3 w-14 animate-pulse rounded bg-base-200 sm:w-16" />
+            </div>
+            <div className="flex w-6 shrink-0 justify-center">
+              <div className="h-3 w-3 rounded-full border-2 border-base-300 bg-base-100" />
+            </div>
+            <div className="flex min-w-0 flex-1 items-center pl-0.5">
+              <div className="h-0.5 w-4 shrink-0 rounded-l-full bg-base-200 sm:w-7" />
+              <div className="min-h-[5.5rem] flex-1 -ml-px rounded-r-lg rounded-bl-sm border border-base-200 bg-base-200/40 px-4 py-4 sm:px-5 sm:py-5">
+                <div className="mb-3 h-4 w-3/4 max-w-md animate-pulse rounded bg-base-300" />
+                <div className="h-3 w-1/3 animate-pulse rounded bg-base-300" />
+              </div>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 function formatTimelineDate(incident: Incident): string {
   const raw = incident.incident_date?.trim() || incident.created_at;
   try {
@@ -133,9 +166,7 @@ export default function IncidentTimeline({
       />
 
       {loadingFilter ? (
-        <div className="py-16 text-center text-sm text-base-content/45">
-          불러오는 중…
-        </div>
+        <TimelineSkeleton />
       ) : items.length === 0 ? (
         <div className="py-20 text-center text-sm text-base-content/45">
           해당 공격 유형의 인시던트가 없습니다.

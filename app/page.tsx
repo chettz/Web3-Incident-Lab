@@ -55,7 +55,9 @@ export default async function HomePage() {
       }),
       fetchAttackVectorsInUse(supabase),
     ]);
-    await cleanupUnusedCategories(vectorsInUse);
+    cleanupUnusedCategories(vectorsInUse).catch((err) =>
+      console.error("[cleanupUnusedCategories]", err)
+    );
 
     return (
       <div>
@@ -69,9 +71,7 @@ export default async function HomePage() {
             Web3 Security Incidents
           </h1>
           <p className="text-sm text-base-content/65 max-w-xl">
-            Web3 해킹 사고를 AI가 한국어로 번역 및 요약합니다. 총{" "}
-            <strong className="text-base-content">{stats.total}건</strong>의 해킹사고가
-            수록되어 있습니다.
+            Web3 해킹 사고를 AI가 한국어로 번역 및 요약합니다.
           </p>
         </div>
 
@@ -96,9 +96,9 @@ export default async function HomePage() {
   }
 
   const incidents = await getIncidents();
-  await cleanupUnusedCategories(
+  cleanupUnusedCategories(
     new Set(incidents.map((i) => i.attack_vector).filter(Boolean) as string[])
-  );
+  ).catch((err) => console.error("[cleanupUnusedCategories]", err));
 
   return (
     <div>

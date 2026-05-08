@@ -22,7 +22,11 @@ function CategoryBadge({ name }: { name: string }) {
 
 export default function IncidentCard({ incident, embedInTimeline }: Props) {
   return (
-    <Link href={`/incidents/${incident.id}`} className="block group rounded-[inherit] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-base-100">
+    <Link
+      prefetch
+      href={`/incidents/${incident.id}`}
+      className="block group rounded-[inherit] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-base-100"
+    >
       <article
         className={
           embedInTimeline
