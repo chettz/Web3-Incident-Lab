@@ -71,5 +71,8 @@ skills-lock.json
 # 로컬 기획/시나리오 메모 (필요 시에만 수동으로 커밋)
 website_scenario.md
 
+# 레퍼런스 URL 메모 (코드와 수동 동기화 — 레포에 포함 안 함)
+notes.md
+
 # Supabase CLI 로컬 상태(도입 시)
 **/supabase/.temp/
