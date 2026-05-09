@@ -10,7 +10,14 @@ const config: Config = {
   theme: {
     extend: {
       fontFamily: {
-        sans: ["Inter", "system-ui", "sans-serif"],
+        sans: [
+          '"Pretendard Variable"',
+          "Pretendard",
+          "-apple-system",
+          "BlinkMacSystemFont",
+          "system-ui",
+          "sans-serif",
+        ],
         mono: ["JetBrains Mono", "Menlo", "monospace"],
       },
       colors: {
@@ -22,6 +29,27 @@ const config: Config = {
           DEFAULT: "#DC2626", // red-600
           muted: "#FCA5A5",  // red-300
         },
+      },
+      typography: (theme) => {
+        const sans = theme("fontFamily.sans") as string[];
+        const fontFamily = sans.join(", ");
+        return {
+          DEFAULT: {
+            css: {
+              fontFamily,
+            },
+          },
+          sm: {
+            css: {
+              fontFamily,
+            },
+          },
+          base: {
+            css: {
+              fontFamily,
+            },
+          },
+        };
       },
     },
   },

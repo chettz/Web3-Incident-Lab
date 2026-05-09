@@ -3,11 +3,13 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import type { ReferenceSourceId } from "@/lib/reference-sites";
+import IncidentTitle from "@/components/IncidentTitle";
 
 type Status = "idle" | "loading" | "success" | "error";
 
 interface FetchResult {
   title?: string;
+  lostAmount?: string;
   message?: string;
   referencesFound?: number;
   referenceSites?: string[];
@@ -25,9 +27,7 @@ export default function AdminPage() {
   const [url, setUrl] = useState("");
   const [status, setStatus] = useState<Status>("idle");
   const [result, setResult] = useState<FetchResult | null>(null);
-  const [selectedSources, setSelectedSources] = useState<ReferenceSourceId[]>(
-    REFERENCE_SITE_OPTIONS.map((s) => s.id)
-  );
+  const [selectedSources, setSelectedSources] = useState<ReferenceSourceId[]>([]);
 
   function toggleSource(id: ReferenceSourceId) {
     setSelectedSources((prev) =>
@@ -62,6 +62,7 @@ export default function AdminPage() {
       setStatus("success");
       setResult({
         title: data.title,
+        lostAmount: data.lost_amount,
         message: data.message,
         referencesFound: data.referencesFound,
         referenceSites: data.referenceSites,
@@ -180,7 +181,7 @@ export default function AdminPage() {
               AI 번역 및 요약 중...
             </>
           ) : (
-            "데이터 번역 및 요약"
+            "해킹사고 번역 및 요약"
           )}
         </button>
       </form>
@@ -202,44 +203,13 @@ export default function AdminPage() {
             </p>
           )}
           {status === "success" && result.title && (
-            <p className="font-semibold mb-1">{result.title}</p>
+            <p className="font-semibold mb-1">
+              <IncidentTitle title={result.title} lostAmount={result.lostAmount} />
+            </p>
           )}
           <p>{result.message}</p>
         </div>
       )}
-
-      <div className="section-divider" />
-
-      {/* Usage guide */}
-      <div className="space-y-4">
-        <h2 className="text-xs font-semibold uppercase tracking-wider text-base-content/60">
-          AI 분석 포맷
-        </h2>
-        <div className="border border-base-300 p-4">
-          <ol className="text-xs text-base-content/70 space-y-1.5 list-decimal list-inside">
-            <li>
-              <span className="font-medium">사고 개요</span>
-              {" "}— 프로토콜, 날짜, 체인, 피해액, 공격 유형
-            </li>
-            <li>
-              <span className="font-medium">기술적 취약점 분석</span>
-              {" "}— 취약점 원인, 컨트랙트 구조, 함수 로직
-            </li>
-            <li>
-              <span className="font-medium">공격 시나리오</span>
-              {" "}— 단계별 공격 흐름, 트랜잭션 해시, 자금 이동 경로
-            </li>
-            <li>
-              <span className="font-medium">피해 규모 및 사후 대응</span>
-              {" "}— 손실 규모, 팀 대응, 복구 계획, 패치 현황
-            </li>
-          </ol>
-        </div>
-        <p className="text-xs text-base-content/45">
-          원문 정보를 빠짐없이 담되, 자연스러운 한국어 보안 기술 문서로 재구성합니다.
-          참조 사이트에서 동일 사고를 찾으면 해당 내용도 통합합니다.
-        </p>
-      </div>
     </div>
   );
 }

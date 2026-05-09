@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Incident } from "@/lib/types";
 import { getCategoryColor } from "@/lib/categoryColor";
+import IncidentTitle from "@/components/IncidentTitle";
 
 interface Props {
   incident: Incident;
@@ -12,7 +13,7 @@ function CategoryBadge({ name }: { name: string }) {
   const { bg, text, border } = getCategoryColor(name);
   return (
     <span
-      className="text-xs font-medium px-2 py-0.5 rounded-sm"
+      className="text-sm font-medium px-2 py-0.5 rounded-sm"
       style={{ backgroundColor: bg, color: text, border: `1px solid ${border}` }}
     >
       {name}
@@ -34,23 +35,23 @@ export default function IncidentCard({ incident, embedInTimeline }: Props) {
             : "card-minimal flex flex-col gap-3"
         }
       >
-        <h2 className="text-sm font-semibold text-base-content leading-snug group-hover:text-accent transition-colors">
-          {incident.title}
-        </h2>
+        <IncidentTitle
+          as="h2"
+          title={incident.title}
+          lostAmount={incident.lost_amount}
+          className="text-base font-semibold text-base-content leading-snug group-hover:text-accent transition-colors"
+        />
 
         <div className="flex flex-col gap-1.5">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             {incident.attack_vector ? (
               <CategoryBadge name={incident.attack_vector} />
             ) : (
-              <span className="text-xs text-base-content/35 italic">미분류</span>
-            )}
-            {incident.lost_amount && incident.lost_amount !== "미확인" && (
-              <span className="amount-danger text-xs">{incident.lost_amount}</span>
+              <span className="text-sm text-base-content/45 dark:text-base-content/35 italic">미분류</span>
             )}
           </div>
           {incident.attack_description && (
-            <p className="text-xs text-base-content/45 leading-relaxed">
+            <p className="text-sm text-base-content/60 dark:text-base-content/45 leading-relaxed">
               {incident.attack_description}
             </p>
           )}

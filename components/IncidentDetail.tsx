@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import ReactMarkdown from "react-markdown";
 import type { Incident } from "@/lib/types";
 import { getCategoryColor } from "@/lib/categoryColor";
+import IncidentTitle from "@/components/IncidentTitle";
 
 interface Props {
   incident: Incident;
@@ -17,7 +18,7 @@ function CategoryBadge({ name }: { name: string }) {
   const { bg, text, border } = getCategoryColor(name);
   return (
     <span
-      className="text-xs font-medium px-2 py-0.5 rounded-sm"
+      className="text-sm font-medium px-2 py-0.5 rounded-sm"
       style={{ backgroundColor: bg, color: text, border: `1px solid ${border}` }}
     >
       {name}
@@ -121,7 +122,7 @@ function CategorySelectCombo({
           onChange={(e) => onChange(e.target.value)}
           onFocus={() => setOpen(true)}
           onClick={() => setOpen(true)}
-          className="input-minimal text-xs py-1.5 w-full pr-8"
+          className="input-minimal text-sm py-1.5 w-full pr-8"
         />
         <button
           type="button"
@@ -142,13 +143,13 @@ function CategorySelectCombo({
           role="listbox"
         >
           {listItems.length === 0 ? (
-            <li className="px-2.5 py-1.5 text-xs text-base-content/45">등록된 카테고리가 없습니다.</li>
+            <li className="px-2.5 py-1.5 text-sm text-base-content/45">등록된 카테고리가 없습니다.</li>
           ) : (
             listItems.map((cat) => (
               <li key={cat} role="option">
                 <button
                   type="button"
-                  className="w-full text-left px-2.5 py-1.5 text-xs text-base-content hover:bg-base-200 transition-colors"
+                  className="w-full text-left px-2.5 py-1.5 text-sm text-base-content hover:bg-base-200 transition-colors"
                   onMouseDown={(e) => {
                     e.preventDefault();
                     pick(cat);
@@ -274,12 +275,17 @@ export default function IncidentDetail({ incident, categories, canManage }: Prop
   return (
     <div className="mx-auto w-full max-w-3xl">
       {/* Breadcrumb */}
-      <div className="mb-8 flex items-center gap-2 text-xs text-base-content/45">
+      <div className="mb-8 flex items-center gap-2 text-sm text-base-content/45">
         <a href="/" className="hover:text-base-content transition-colors">
           Incidents
         </a>
         <span>/</span>
-        <span className="text-base-content/70 truncate max-w-xs">{incident.title}</span>
+        <IncidentTitle
+          as="span"
+          title={form.title}
+          lostAmount={form.lost_amount}
+          className="text-base-content/70 truncate max-w-xs"
+        />
       </div>
 
       {/* Header */}
@@ -290,13 +296,16 @@ export default function IncidentDetail({ incident, categories, canManage }: Prop
               name="title"
               value={form.title}
               onChange={handleChange}
-              className="input-minimal text-lg font-bold flex-1"
+              className="input-minimal text-xl font-bold flex-1"
               placeholder="제목"
             />
           ) : (
-            <h1 className="text-xl font-bold text-base-content leading-snug flex-1">
-              {form.title}
-            </h1>
+            <IncidentTitle
+              as="h1"
+              title={form.title}
+              lostAmount={form.lost_amount}
+              className="text-2xl font-bold text-base-content leading-snug flex-1"
+            />
           )}
 
           {/* Action buttons — 관리자만 */}
@@ -307,14 +316,14 @@ export default function IncidentDetail({ incident, categories, canManage }: Prop
                   <button
                     onClick={handleCancel}
                     disabled={saving}
-                    className="btn-outline-minimal text-xs px-3 py-1.5"
+                    className="btn-outline-minimal text-sm px-3 py-1.5"
                   >
                     취소
                   </button>
                   <button
                     onClick={handleSave}
                     disabled={saving}
-                    className="btn-minimal text-xs px-3 py-1.5"
+                    className="btn-minimal text-sm px-3 py-1.5"
                   >
                     {saving ? (
                       <>
@@ -346,7 +355,7 @@ export default function IncidentDetail({ incident, categories, canManage }: Prop
                       <button
                         type="button"
                         role="menuitem"
-                        className="w-full text-left px-3 py-2 text-xs text-base-content hover:bg-base-300 transition-colors"
+                        className="w-full text-left px-3 py-2 text-sm text-base-content hover:bg-base-300 transition-colors"
                         onClick={() => {
                           setPostMenuOpen(false);
                           setEditing(true);
@@ -358,7 +367,7 @@ export default function IncidentDetail({ incident, categories, canManage }: Prop
                         type="button"
                         role="menuitem"
                         disabled={deleting}
-                        className="w-full text-left px-3 py-2 text-xs text-error hover:bg-error/10 transition-colors disabled:opacity-50"
+                        className="w-full text-left px-3 py-2 text-sm text-error hover:bg-error/10 transition-colors disabled:opacity-50"
                         onClick={() => {
                           setPostMenuOpen(false);
                           void handleDelete();
@@ -373,7 +382,7 @@ export default function IncidentDetail({ incident, categories, canManage }: Prop
             </div>
           )}
         </div>
-        <p className="text-xs text-base-content/45">{formatDate(incident.created_at)}</p>
+        <p className="text-sm text-base-content/45">{formatDate(incident.created_at)}</p>
       </div>
 
       {/* Meta */}
@@ -383,7 +392,7 @@ export default function IncidentDetail({ incident, categories, canManage }: Prop
             <div>
               <label
                 htmlFor="edit-attack-vector"
-                className="block text-xs font-bold text-base-content/60 uppercase tracking-wider mb-1.5"
+                className="block text-sm font-bold text-base-content/60 uppercase tracking-wider mb-1.5"
               >
                 카테고리
               </label>
@@ -398,7 +407,7 @@ export default function IncidentDetail({ incident, categories, canManage }: Prop
             <div>
               <label
                 htmlFor="edit-attack-description"
-                className="block text-xs font-bold text-base-content/60 uppercase tracking-wider mb-1.5"
+                className="block text-sm font-bold text-base-content/60 uppercase tracking-wider mb-1.5"
               >
                 취약점 세부 설명
               </label>
@@ -408,13 +417,13 @@ export default function IncidentDetail({ incident, categories, canManage }: Prop
                 value={form.attack_description}
                 onChange={handleChange}
                 placeholder="AI가 분석한 공격 기법 설명"
-                className="input-minimal text-xs py-1.5 w-full"
+                className="input-minimal text-sm py-1.5 w-full"
               />
             </div>
             <div>
               <label
                 htmlFor="edit-lost-amount"
-                className="block text-xs font-bold text-base-content/60 uppercase tracking-wider mb-1.5"
+                className="block text-sm font-bold text-base-content/60 uppercase tracking-wider mb-1.5"
               >
                 피해액
               </label>
@@ -423,7 +432,7 @@ export default function IncidentDetail({ incident, categories, canManage }: Prop
                 name="lost_amount"
                 value={form.lost_amount}
                 onChange={handleChange}
-                className="input-minimal text-xs py-1.5 w-full"
+                className="input-minimal text-sm py-1.5 w-full"
                 placeholder="예: $4.8M"
               />
             </div>
@@ -434,21 +443,21 @@ export default function IncidentDetail({ incident, categories, canManage }: Prop
               {form.attack_vector ? (
                 <CategoryBadge name={form.attack_vector} />
               ) : (
-                <span className="text-xs text-base-content/45 italic border border-dashed border-base-300 px-2 py-0.5">
+                <span className="text-sm text-base-content/45 italic border border-dashed border-base-300 px-2 py-0.5">
                   카테고리 미분류
                 </span>
               )}
-              <span className="text-xs text-base-content/45 border-l border-base-300 pl-3">
+              <span className="text-sm text-base-content/45 border-l border-base-300 pl-3">
                 {incident.source}
               </span>
               {form.lost_amount && (
-                <span className="amount-danger text-xs border-l border-base-300 pl-3">
+                <span className="amount-danger text-sm border-l border-base-300 pl-3">
                   {form.lost_amount}
                 </span>
               )}
             </div>
             {form.attack_description && (
-              <p className="text-xs text-base-content/65 mt-0.5">{form.attack_description}</p>
+              <p className="text-sm text-base-content/75 dark:text-base-content/65 mt-0.5">{form.attack_description}</p>
             )}
           </div>
         )}
@@ -457,7 +466,7 @@ export default function IncidentDetail({ incident, categories, canManage }: Prop
 
       {/* Error */}
       {saveError && (
-        <div className="mb-4 p-3 border border-error/40 bg-error/10 text-sm text-error">
+        <div className="mb-4 p-3 border border-error/40 bg-error/10 text-base text-error">
           {saveError}
         </div>
       )}
@@ -465,7 +474,7 @@ export default function IncidentDetail({ incident, categories, canManage }: Prop
       {/* Body */}
       {editMode ? (
         <div>
-          <label className="block text-xs font-medium text-base-content/60 uppercase tracking-wider mb-2">
+          <label className="block text-sm font-medium text-base-content/60 uppercase tracking-wider mb-2">
             본문 (마크다운 지원)
           </label>
           <textarea
@@ -473,42 +482,59 @@ export default function IncidentDetail({ incident, categories, canManage }: Prop
             value={form.summary_kr}
             onChange={handleChange}
             rows={24}
-            className="input-minimal font-mono text-sm leading-relaxed resize-y"
+            className="input-minimal font-mono text-base leading-relaxed resize-y"
             placeholder="## 1. 핵심 원인&#10;...&#10;&#10;## 2. 공격 시나리오&#10;...&#10;&#10;## 3. 피해 규모 및 사후 대응&#10;..."
           />
-          <p className="mt-1.5 text-xs text-base-content/45">
+          <p className="mt-1.5 text-sm text-base-content/45">
             ## 헤더, **굵게**, `코드`, - 목록 등 마크다운 문법을 사용할 수 있습니다.
           </p>
         </div>
       ) : (
         <div
-          className="prose prose-sm max-w-none dark:prose-invert
-          prose-headings:font-semibold prose-headings:tracking-tight
-          prose-h2:text-sm prose-h2:uppercase prose-h2:tracking-wider prose-h2:mt-8 prose-h2:mb-3
-          prose-p:leading-relaxed prose-p:text-base-content/80 dark:prose-p:text-base-content/85
+          className="prose prose-base max-w-none font-sans dark:prose-invert
+          prose-headings:font-semibold prose-headings:text-lg prose-headings:uppercase prose-headings:tracking-wider prose-headings:mt-6 prose-headings:mb-2
+          prose-p:leading-relaxed prose-p:text-base-content dark:prose-p:text-base-content/85
           prose-strong:text-base-content
           prose-code:text-accent prose-code:bg-base-200 prose-code:px-1 prose-code:rounded
-          prose-li:text-base-content/80 dark:prose-li:text-base-content/85
+          prose-li:text-base-content dark:prose-li:text-base-content/85
           prose-a:text-accent prose-a:no-underline hover:prose-a:underline">
-          <ReactMarkdown>{form.summary_kr}</ReactMarkdown>
+          <ReactMarkdown
+            components={{
+              a: ({ href, children, ...props }) => {
+                const external = href?.startsWith("http://") || href?.startsWith("https://");
+                return (
+                  <a
+                    href={href}
+                    {...props}
+                    {...(external
+                      ? { target: "_blank", rel: "noopener noreferrer" }
+                      : {})}
+                  >
+                    {children}
+                  </a>
+                );
+              },
+            }}>
+            {form.summary_kr}
+          </ReactMarkdown>
         </div>
       )}
 
       {/* Token usage & cost */}
       {incident.tokens_input != null && (
         <div className="mt-8 pt-5 border-t border-base-200">
-          <p className="text-xs text-base-content/45 uppercase tracking-wider mb-2">AI 사용량</p>
-          <div className="flex flex-wrap gap-4 text-xs text-base-content/65">
+          <p className="text-sm text-base-content/45 uppercase tracking-wider mb-2">AI 사용량</p>
+          <div className="flex flex-wrap gap-4 text-sm text-base-content/65">
             <span>
               입력{" "}
-              <span className="font-mono text-base-content/90">
+              <span className="font-mono text-sm text-base-content/90">
                 {incident.tokens_input.toLocaleString()}
               </span>{" "}
               토큰
             </span>
             <span>
               출력{" "}
-              <span className="font-mono text-base-content/90">
+              <span className="font-mono text-sm text-base-content/90">
                 {incident.tokens_output?.toLocaleString()}
               </span>{" "}
               토큰
@@ -516,7 +542,7 @@ export default function IncidentDetail({ incident, categories, canManage }: Prop
             {incident.cost_usd != null && (
               <span>
                 비용{" "}
-                <span className="font-mono text-base-content/90">
+                <span className="font-mono text-sm text-base-content/90">
                   ${incident.cost_usd.toFixed(4)}
                 </span>
               </span>
@@ -527,12 +553,12 @@ export default function IncidentDetail({ incident, categories, canManage }: Prop
 
       {/* Source link */}
       <div className="mt-6 pt-5 border-t border-base-300">
-        <p className="text-xs text-base-content/45 mb-1 uppercase tracking-wider">원문 출처</p>
+        <p className="text-sm text-base-content/45 mb-1 uppercase tracking-wider">원문 출처</p>
         <a
           href={incident.original_url}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-sm text-accent hover:underline break-all"
+          className="text-base text-accent hover:underline break-all"
         >
           {incident.original_url}
         </a>

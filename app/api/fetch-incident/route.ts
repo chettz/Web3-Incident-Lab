@@ -1,9 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import * as cheerio from "cheerio";
+import type { AnyNode, Element as DomElement } from "domhandler";
 import OpenAI from "openai";
 import { createServiceClient } from "@/lib/supabase/server";
 import type { IncidentInsert } from "@/lib/types";
 import { INCIDENT_ANALYSIS_PROMPT } from "@/lib/prompts/incident-analysis";
+import { enrichIncidentTitle } from "@/lib/incident-loss";
 import {
   AVAILABLE_REFERENCE_SITES,
   DEFAULT_SOURCES,
@@ -47,7 +49,8 @@ async function fetchViaJina(url: string, timeoutMs = 20_000): Promise<string> {
   const jinaUrl = `https://r.jina.ai/${url}`;
   const res = await fetch(jinaUrl, {
     headers: {
-      "Accept": "text/plain",
+      // text/plain은 링크가 제거되는 경우가 있어, 마크다운(링크 유지) 우선
+      Accept: "text/markdown, text/plain;q=0.9, */*;q=0.8",
       "User-Agent": "Mozilla/5.0 (compatible; Web3SecurityBot/1.0)",
     },
     signal: AbortSignal.timeout(timeoutMs),
@@ -69,16 +72,115 @@ async function fetchHtml(url: string, timeoutMs = 15_000): Promise<string> {
   return res.text();
 }
 
-function extractMainText(html: string): string {
+/** 블록 탐색기·스캔 URL 등 온체인 링크 힌트 */
+const ONCHAIN_URL_HINT =
+  /etherscan\.|basescan\.|arbiscan\.|snowtrace\.|bscscan\.|polygonscan\.|optimistic\.etherscan\.|lineascan\.|blastscan\.|scrollscan\.|snowscan\.|ftmscan\.|celoscan\.|gnosisscan\.|moonscan\.|aurorascan\.|sourcify\.|blockscout\.|scan\.(link|org)|explorer\.|btc\.com\/|blockchair\.com/i;
+
+function isStrictEvmAddress(s: string): boolean {
+  return /^0x[a-fA-F0-9]{40}$/.test(s.trim());
+}
+
+function isStrictEvmTxHash(s: string): boolean {
+  return /^0x[a-fA-F0-9]{64}$/.test(s.trim());
+}
+
+/** 앵커 텍스트 또는 URL이 트랜잭션/주소 링크로 보이면 마크다운 링크로 보존 */
+function shouldPreserveOnchainLinkMarkdown(label: string, absUrl: string): boolean {
+  const t = label.trim().replace(/\s+/g, "");
+  if (isStrictEvmAddress(t) || isStrictEvmTxHash(t)) return true;
+  if (!ONCHAIN_URL_HINT.test(absUrl)) return false;
+  if (/\/(tx|address|token)\/0x[a-fA-F0-9]{40,64}/i.test(absUrl)) return true;
+  if (/[?&]tx=0x[a-fA-F0-9]{64}/i.test(absUrl)) return true;
+  return false;
+}
+
+/**
+ * article/main 등 본문 노드를 직렬화하면서, 트랜잭션·지갑 주소에 건 <a href>를 [text](url)로 남깁니다.
+ */
+function serializeArticleDomForAi(
+  $: cheerio.CheerioAPI,
+  $nodes: cheerio.Cheerio<AnyNode>,
+  baseUrl: string
+): string {
+  let result = "";
+  $nodes.each((_: number, node: AnyNode) => {
+    if (node.type === "text") {
+      result += (node as { data?: string }).data ?? "";
+      return;
+    }
+    if (node.type !== "tag") return;
+    const el = node as DomElement;
+    const tag = (el.name ?? "").toLowerCase();
+    if (["script", "style", "noscript"].includes(tag)) return;
+
+    const $node = $(node);
+
+    if (tag === "br") {
+      result += " ";
+      return;
+    }
+
+    if (tag === "a") {
+      const href = $node.attr("href");
+      const inner = serializeArticleDomForAi($, $node.contents(), baseUrl);
+      const label = inner.trim().replace(/\s+/g, " ");
+      if (href && label) {
+        try {
+          const abs = new URL(href, baseUrl).href;
+          if (abs.startsWith("http") && shouldPreserveOnchainLinkMarkdown(label, abs)) {
+            result += `[${label}](${abs})`;
+            return;
+          }
+        } catch {
+          /* invalid href */
+        }
+      }
+      result += inner;
+      return;
+    }
+
+    const blockTags = new Set([
+      "p",
+      "div",
+      "li",
+      "h1",
+      "h2",
+      "h3",
+      "h4",
+      "h5",
+      "h6",
+      "tr",
+      "section",
+      "article",
+      "blockquote",
+      "ul",
+      "ol",
+      "table",
+      "tbody",
+      "thead",
+    ]);
+    const inner = serializeArticleDomForAi($, $node.contents(), baseUrl);
+    result += blockTags.has(tag) ? ` ${inner} ` : inner;
+  });
+  return result;
+}
+
+function extractArticleTextWithAddressLinks(html: string, pageUrl: string): string {
   const $ = cheerio.load(html);
   $("script, style, noscript, nav, footer, header, aside, [aria-hidden='true']").remove();
-  const content =
-    $("article").text() ||
-    $("main").text() ||
-    $('[role="main"]').text() ||
-    $(".post-content, .entry-content, .article-body").text() ||
-    $("body").text();
-  return content.replace(/\s+/g, " ").trim().slice(0, 16000);
+  const $root =
+    $("article").first().length > 0
+      ? $("article").first()
+      : $("main").first().length > 0
+        ? $("main").first()
+        : $('[role="main"]').first().length > 0
+          ? $('[role="main"]').first()
+          : $(".post-content, .entry-content, .article-body").first().length > 0
+            ? $(".post-content, .entry-content, .article-body").first()
+            : $("body");
+
+  const raw = serializeArticleDomForAi($, $root.contents(), pageUrl);
+  return raw.replace(/\s+/g, " ").trim().slice(0, 16000);
 }
 
 /**
@@ -93,7 +195,7 @@ async function scrapeText(url: string): Promise<string> {
   }
 
   const html = await fetchHtml(url);
-  return extractMainText(html);
+  return extractArticleTextWithAddressLinks(html, url);
 }
 
 // ---------------------------------------------------------------------------
@@ -205,7 +307,7 @@ async function searchReferenceSite(
   // 찾은 글 스크래핑
   try {
     const articleHtml = await fetchHtml(bestHref, 12_000);
-    const articleText = extractMainText(articleHtml);
+    const articleText = extractArticleTextWithAddressLinks(articleHtml, bestHref);
     if (articleText.length < 200) return null;
 
     return {
@@ -530,6 +632,17 @@ export async function POST(req: NextRequest) {
       `[fetch-incident] attack_vector="${aiResult.attack_vector}" desc="${aiResult.attack_vector_description}"`
     );
 
+    let resolvedTitle = aiResult.title;
+    try {
+      resolvedTitle = await enrichIncidentTitle(
+        aiResult.title,
+        aiResult.lost_amount,
+        aiResult.incident_date ?? null
+      );
+    } catch (err) {
+      console.warn("[fetch-incident] 제목 한화 보강 실패:", err);
+    }
+
     // 5. 토큰 합산 및 비용 계산
     const totalInput  = protocolResult.tokensInput  + aiResult.tokensInput;
     const totalOutput = protocolResult.tokensOutput + aiResult.tokensOutput;
@@ -545,7 +658,7 @@ export async function POST(req: NextRequest) {
     const payload: IncidentInsert = {
       original_url: url,
       source: detectSource(url),
-      title: aiResult.title,
+      title: resolvedTitle,
       incident_date: aiResult.incident_date ?? null,
       lost_amount: aiResult.lost_amount,
       attack_vector: aiResult.attack_vector,
@@ -580,6 +693,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({
       id: data.id,
       title: data.title,
+      lost_amount: data.lost_amount,
       protocol: protocolName,
       attackVector: aiResult.attack_vector,
       referencesFound: references.length,
