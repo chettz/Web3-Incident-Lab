@@ -335,10 +335,6 @@ export default function IncidentDetail({ incident, categories, canManage }: Prop
                 <span className="font-mono text-base-content/90">
                   ${incident.cost_usd.toFixed(4)}
                 </span>
-                {" "}
-                <span className="text-base-content/45">
-                  (≈ ₩{Math.ceil(incident.cost_usd * 1380).toLocaleString()})
-                </span>
               </span>
             )}
           </div>
