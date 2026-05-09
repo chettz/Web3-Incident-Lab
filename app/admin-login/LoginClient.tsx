@@ -29,7 +29,7 @@ export default function LoginClient({ redirectAfterLogin }: Props) {
         setError(typeof data.error === "string" ? data.error : "로그인에 실패했습니다.");
         return;
       }
-      const next = redirectAfterLogin.startsWith("/") ? redirectAfterLogin : "/admin";
+      const next = redirectAfterLogin.startsWith("/") ? redirectAfterLogin : "/ai-translate";
       router.push(next);
       router.refresh();
     } catch {

@@ -1,3 +1,4 @@
+import { cookies } from "next/headers";
 import { createClient } from "@/utils/supabase/server";
 import { createServiceClient } from "@/lib/supabase/server";
 import type { Incident } from "@/lib/types";
@@ -10,13 +11,15 @@ import {
   fetchAttackVectorsInUse,
   TIMELINE_PAGE_SIZE,
 } from "@/lib/incidents-query";
+import { ADMIN_COOKIE_NAME, hasAdminSession } from "@/lib/admin-auth";
 
-async function getIncidents(): Promise<Incident[]> {
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("incidents")
-    .select("*")
-    .order("created_at", { ascending: false });
+async function getIncidents(includeHidden: boolean): Promise<Incident[]> {
+  const supabase = includeHidden ? createServiceClient() : await createClient();
+  let q = supabase.from("incidents").select("*");
+  if (!includeHidden) {
+    q = q.eq("hidden", false);
+  }
+  const { data, error } = await q.order("created_at", { ascending: false });
 
   if (error) {
     console.error("[Supabase] Failed to fetch incidents:", error.message);
@@ -26,15 +29,16 @@ async function getIncidents(): Promise<Incident[]> {
   return (data ?? []) as Incident[];
 }
 
-async function cleanupUnusedCategories(usedVectors: Set<string>): Promise<void> {
+async function cleanupUnusedCategories(): Promise<void> {
   const supabase = createServiceClient();
+  const used = await fetchAttackVectorsInUse(supabase, { includeHidden: true });
   const { data } = await supabase
     .from("attack_vector_categories")
     .select("name")
     .order("created_at", { ascending: true });
 
   const allCategories: string[] = data?.map((d: { name: string }) => d.name) ?? [];
-  const empty = allCategories.filter((cat: string) => !usedVectors.has(cat));
+  const empty = allCategories.filter((cat: string) => !used.has(cat));
   if (empty.length > 0) {
     await supabase.from("attack_vector_categories").delete().in("name", empty);
   }
@@ -43,19 +47,23 @@ async function cleanupUnusedCategories(usedVectors: Set<string>): Promise<void> 
 export const revalidate = 60;
 
 export default async function HomePage() {
+  const cookieStore = await cookies();
+  const canManage = await hasAdminSession(cookieStore.get(ADMIN_COOKIE_NAME)?.value);
+  const includeHidden = canManage;
+
   const layout = getIncidentHomeLayout();
 
   if (layout === "timeline") {
-    const supabase = await createClient();
-    const [stats, initialItems, vectorsInUse] = await Promise.all([
-      fetchIncidentCategoryStats(supabase),
+    const supabase = includeHidden ? createServiceClient() : await createClient();
+    const [stats, initialItems] = await Promise.all([
+      fetchIncidentCategoryStats(supabase, { includeHidden }),
       fetchIncidentsPage(supabase, {
         limit: TIMELINE_PAGE_SIZE,
         offset: 0,
+        includeHidden,
       }),
-      fetchAttackVectorsInUse(supabase),
     ]);
-    cleanupUnusedCategories(vectorsInUse).catch((err) =>
+    cleanupUnusedCategories().catch((err) =>
       console.error("[cleanupUnusedCategories]", err)
     );
 
@@ -89,16 +97,15 @@ export default async function HomePage() {
             totalCount={stats.total}
             categories={stats.categories}
             categoryCounts={stats.categoryCounts}
+            canManage={canManage}
           />
         )}
       </div>
     );
   }
 
-  const incidents = await getIncidents();
-  cleanupUnusedCategories(
-    new Set(incidents.map((i) => i.attack_vector).filter(Boolean) as string[])
-  ).catch((err) => console.error("[cleanupUnusedCategories]", err));
+  const incidents = await getIncidents(includeHidden);
+  cleanupUnusedCategories().catch((err) => console.error("[cleanupUnusedCategories]", err));
 
   return (
     <div>
@@ -127,7 +134,7 @@ export default async function HomePage() {
           </p>
         </div>
       ) : (
-        <IncidentList incidents={incidents} />
+        <IncidentList incidents={incidents} canManage={canManage} />
       )}
     </div>
   );

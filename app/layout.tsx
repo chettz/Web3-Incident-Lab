@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { ADMIN_COOKIE_NAME, shouldShowAdminNavLink } from "@/lib/admin-auth";
 import ThemeToggle from "@/components/ThemeToggle";
+import AdminSessionExit from "@/components/AdminSessionExit";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -49,14 +50,17 @@ export default async function RootLayout({
                 </a>
                 {showAdminNav && (
                   <a
-                    href="/admin"
+                    href="/ai-translate"
                     className="text-xs font-medium text-base-content/55 hover:text-base-content uppercase tracking-wider transition-colors"
                   >
                     AI translate &amp; summary
                   </a>
                 )}
               </nav>
-              <ThemeToggle />
+              <div className="flex items-center gap-2 shrink-0">
+                {showAdminNav && <AdminSessionExit />}
+                <ThemeToggle />
+              </div>
             </div>
           </div>
         </header>

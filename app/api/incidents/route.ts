@@ -1,5 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { cookies } from "next/headers";
 import { createClient } from "@/utils/supabase/server";
+import { createServiceClient } from "@/lib/supabase/server";
+import { ADMIN_COOKIE_NAME, hasAdminSession } from "@/lib/admin-auth";
 import { fetchIncidentsPage, TIMELINE_PAGE_SIZE } from "@/lib/incidents-query";
 
 /**
@@ -14,11 +17,17 @@ export async function GET(req: NextRequest) {
   const offset = Math.max(Number.isFinite(rawOffset) ? rawOffset : 0, 0);
   const attackVector = searchParams.get("attack_vector") || "all";
 
-  const supabase = await createClient();
+  const cookieStore = await cookies();
+  const includeHidden = await hasAdminSession(
+    cookieStore.get(ADMIN_COOKIE_NAME)?.value
+  );
+  const supabase = includeHidden ? createServiceClient() : await createClient();
+
   const items = await fetchIncidentsPage(supabase, {
     limit,
     offset,
     attackVector: attackVector === "all" ? undefined : attackVector,
+    includeHidden,
   });
 
   return NextResponse.json({

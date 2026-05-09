@@ -61,6 +61,7 @@ interface Props {
   totalCount: number;
   categories: string[];
   categoryCounts: Record<string, number>;
+  canManage?: boolean;
 }
 
 export default function IncidentTimeline({
@@ -68,6 +69,7 @@ export default function IncidentTimeline({
   totalCount,
   categories,
   categoryCounts,
+  canManage,
 }: Props) {
   const [selected, setSelected] = useState("all");
   const [items, setItems] = useState<Incident[]>(initialItems);
@@ -152,6 +154,18 @@ export default function IncidentTimeline({
     return () => ob.disconnect();
   }, [loadMore]);
 
+  const onIncidentUpdated = useCallback((patch: { id: string; hidden?: boolean }) => {
+    setItems((prev) =>
+      prev.map((i) =>
+        i.id === patch.id ? { ...i, hidden: patch.hidden ?? i.hidden } : i
+      )
+    );
+  }, []);
+
+  const onIncidentRemoved = useCallback((id: string) => {
+    setItems((prev) => prev.filter((i) => i.id !== id));
+  }, []);
+
   const incidentsStub: Incident[] = [];
 
   return (
@@ -206,14 +220,20 @@ export default function IncidentTimeline({
                   />
                   <div
                     className={[
-                      "min-w-0 flex-1 -ml-px rounded-r-lg rounded-bl-sm border border-base-300",
+                      "relative min-w-0 flex-1 -ml-px rounded-r-lg rounded-bl-sm border border-base-300",
                       "border-l-[3px] border-l-accent/50 bg-base-100 px-4 py-4 sm:px-5 sm:py-5",
                       "shadow-sm shadow-base-content/[0.06]",
                       "transition-[border-color,box-shadow] duration-150",
                       "[&:has(a:hover)]:border-base-300/90 [&:has(a:hover)]:border-l-accent [&:has(a:hover)]:shadow-md [&:has(a:hover)]:shadow-accent/10",
                     ].join(" ")}
                   >
-                    <IncidentCard incident={incident} embedInTimeline />
+                    <IncidentCard
+                      incident={incident}
+                      embedInTimeline
+                      canManage={canManage}
+                      onIncidentUpdated={onIncidentUpdated}
+                      onIncidentRemoved={onIncidentRemoved}
+                    />
                   </div>
                 </div>
               </li>
@@ -224,13 +244,7 @@ export default function IncidentTimeline({
 
           {loadingMore && (
             <p className="pb-6 pt-2 text-center text-xs text-base-content/45">
-              이전 사고 불러오는 중…
-            </p>
-          )}
-
-          {!hasMore && items.length > 0 && (
-            <p className="pb-6 pt-2 text-center text-xs text-base-content/35">
-              모두 불러왔습니다.
+              이전 해킹 사고 불러오는 중…
             </p>
           )}
         </div>

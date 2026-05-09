@@ -1,35 +1,52 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { Incident } from "@/lib/types";
 import IncidentCard from "./IncidentCard";
 import IncidentFilter from "./IncidentFilter";
 
 interface Props {
   incidents: Incident[];
+  canManage?: boolean;
 }
 
-export default function IncidentList({ incidents }: Props) {
+export default function IncidentList({ incidents, canManage }: Props) {
   const [selectedVector, setSelectedVector] = useState("all");
+  const [rows, setRows] = useState(incidents);
 
-  // incidents에서 파생된 카테고리 (고유값, 빈 문자열 제외)
+  useEffect(() => {
+    setRows(incidents);
+  }, [incidents]);
+
   const incidentCategories = Array.from(
-    new Set(incidents.map((i) => i.attack_vector).filter(Boolean))
+    new Set(rows.map((i) => i.attack_vector).filter(Boolean))
   );
 
   const filtered =
     selectedVector === "all"
-      ? incidents
-      : incidents.filter((i) => i.attack_vector === selectedVector);
+      ? rows
+      : rows.filter((i) => i.attack_vector === selectedVector);
+
+  const onIncidentUpdated = useCallback((patch: { id: string; hidden?: boolean }) => {
+    setRows((prev) =>
+      prev.map((i) =>
+        i.id === patch.id ? { ...i, hidden: patch.hidden ?? i.hidden } : i
+      )
+    );
+  }, []);
+
+  const onIncidentRemoved = useCallback((id: string) => {
+    setRows((prev) => prev.filter((i) => i.id !== id));
+  }, []);
 
   return (
     <div>
       <IncidentFilter
         selected={selectedVector}
         onChange={setSelectedVector}
-        total={incidents.length}
+        total={rows.length}
         categories={incidentCategories}
-        incidents={incidents}
+        incidents={rows}
       />
 
       {filtered.length === 0 ? (
@@ -39,7 +56,13 @@ export default function IncidentList({ incidents }: Props) {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {filtered.map((incident) => (
-            <IncidentCard key={incident.id} incident={incident} />
+            <IncidentCard
+              key={incident.id}
+              incident={incident}
+              canManage={canManage}
+              onIncidentUpdated={onIncidentUpdated}
+              onIncidentRemoved={onIncidentRemoved}
+            />
           ))}
         </div>
       )}

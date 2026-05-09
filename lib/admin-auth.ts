@@ -74,7 +74,7 @@ export async function hasAdminSession(
 
 /**
  * 헤더의 “분석 등록” 네비: 로그인한 관리자에게만 표시.
- * ADMIN 미설정 시에는 링크를 숨김(직접 /admin 접근).
+ * ADMIN 미설정 시에는 링크를 숨김(직접 /ai-translate 접근).
  */
 export async function shouldShowAdminNavLink(
   sessionCookieValue: string | undefined

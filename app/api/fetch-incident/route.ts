@@ -667,6 +667,7 @@ export async function POST(req: NextRequest) {
       tokens_input:  totalInput,
       tokens_output: totalOutput,
       cost_usd:      costUsd,
+      hidden:        false,
     };
 
     const { data, error } = await supabase

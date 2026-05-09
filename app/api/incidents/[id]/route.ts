@@ -8,9 +8,45 @@ interface Props {
 export async function PATCH(req: NextRequest, { params }: Props) {
   try {
     const { id } = await params;
-    const body = await req.json();
+    const body = (await req.json()) as Record<string, unknown>;
 
-    const { title, lost_amount, attack_vector, attack_description, summary_kr } = body;
+    const bodyKeys = Object.keys(body).filter((k) => body[k] !== undefined);
+    if (
+      bodyKeys.length === 1 &&
+      bodyKeys[0] === "hidden" &&
+      typeof body.hidden === "boolean"
+    ) {
+      const supabase = createServiceClient();
+      const { data, error } = await supabase
+        .from("incidents")
+        .update({ hidden: body.hidden })
+        .eq("id", id)
+        .select()
+        .single();
+
+      if (error) {
+        console.error("[Supabase] Hidden toggle failed:", error);
+        return NextResponse.json(
+          { error: `업데이트 실패: ${error.message}` },
+          { status: 500 }
+        );
+      }
+      if (!data) {
+        return NextResponse.json(
+          { error: "해당 인시던트를 찾을 수 없습니다." },
+          { status: 404 }
+        );
+      }
+      return NextResponse.json({ success: true, hidden: data.hidden });
+    }
+
+    const { title, lost_amount, attack_vector, attack_description, summary_kr } = body as {
+      title?: string;
+      lost_amount?: string;
+      attack_vector?: string;
+      attack_description?: string | null;
+      summary_kr?: string;
+    };
 
     if (!title?.trim() || !summary_kr?.trim()) {
       return NextResponse.json(

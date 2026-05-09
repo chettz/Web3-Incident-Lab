@@ -9,9 +9,14 @@ export async function fetchIncidentsPage(
     limit: number;
     offset: number;
     attackVector?: string | null;
+    /** 관리자 등 숨긴 글 포함 조회 */
+    includeHidden?: boolean;
   }
 ): Promise<Incident[]> {
   let q = client.from("incidents").select("*");
+  if (!options.includeHidden) {
+    q = q.eq("hidden", false);
+  }
   const av = options.attackVector;
   if (av && av !== "all") {
     q = q.eq("attack_vector", av);
@@ -28,12 +33,19 @@ export async function fetchIncidentsPage(
   return (data ?? []) as Incident[];
 }
 
-export async function fetchIncidentCategoryStats(client: SupabaseClient): Promise<{
+export async function fetchIncidentCategoryStats(
+  client: SupabaseClient,
+  options?: { includeHidden?: boolean }
+): Promise<{
   total: number;
   categoryCounts: Record<string, number>;
   categories: string[];
 }> {
-  const { data, error } = await client.from("incidents").select("attack_vector");
+  let q = client.from("incidents").select("attack_vector");
+  if (!options?.includeHidden) {
+    q = q.eq("hidden", false);
+  }
+  const { data, error } = await q;
 
   if (error || !data) {
     return { total: 0, categoryCounts: {}, categories: [] };
@@ -50,9 +62,14 @@ export async function fetchIncidentCategoryStats(client: SupabaseClient): Promis
 }
 
 export async function fetchAttackVectorsInUse(
-  client: SupabaseClient
+  client: SupabaseClient,
+  options?: { includeHidden?: boolean }
 ): Promise<Set<string>> {
-  const { data, error } = await client.from("incidents").select("attack_vector");
+  let q = client.from("incidents").select("attack_vector");
+  if (!options?.includeHidden) {
+    q = q.eq("hidden", false);
+  }
+  const { data, error } = await q;
   if (error || !data) return new Set();
   return new Set(
     data

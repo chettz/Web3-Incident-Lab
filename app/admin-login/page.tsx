@@ -5,7 +5,7 @@ interface PageProps {
 }
 
 function safeNext(n: string | undefined): string {
-  if (!n || !n.startsWith("/")) return "/admin";
+  if (!n || !n.startsWith("/")) return "/ai-translate";
   return n;
 }
 

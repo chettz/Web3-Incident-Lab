@@ -14,6 +14,8 @@ export interface Incident {
   tokens_input?: number;
   tokens_output?: number;
   cost_usd?: number;
+  /** true면 비관리자에게 목록·상세 미표시, 관리자 목록에서는 흐리게 표시 */
+  hidden?: boolean;
 }
 
 export type IncidentInsert = Omit<Incident, "id" | "created_at">;

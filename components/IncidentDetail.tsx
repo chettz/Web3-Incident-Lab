@@ -447,14 +447,6 @@ export default function IncidentDetail({ incident, categories, canManage }: Prop
                   카테고리 미분류
                 </span>
               )}
-              <span className="text-sm text-base-content/45 border-l border-base-300 pl-3">
-                {incident.source}
-              </span>
-              {form.lost_amount && (
-                <span className="amount-danger text-sm border-l border-base-300 pl-3">
-                  {form.lost_amount}
-                </span>
-              )}
             </div>
             {form.attack_description && (
               <p className="text-sm text-base-content/75 dark:text-base-content/65 mt-0.5">{form.attack_description}</p>
@@ -492,7 +484,7 @@ export default function IncidentDetail({ incident, categories, canManage }: Prop
       ) : (
         <div
           className="prose prose-base max-w-none font-sans dark:prose-invert
-          prose-headings:font-semibold prose-headings:text-lg prose-headings:uppercase prose-headings:tracking-wider prose-headings:mt-6 prose-headings:mb-2
+          prose-headings:font-bold prose-headings:text-lg prose-headings:uppercase prose-headings:tracking-wider prose-headings:mt-6 prose-headings:mb-2
           prose-p:leading-relaxed prose-p:text-base-content dark:prose-p:text-base-content/85
           prose-strong:text-base-content
           prose-code:text-accent prose-code:bg-base-200 prose-code:px-1 prose-code:rounded

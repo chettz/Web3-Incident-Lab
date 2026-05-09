@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import type { ReferenceSourceId } from "@/lib/reference-sites";
 import IncidentTitle from "@/components/IncidentTitle";
 
@@ -22,8 +21,7 @@ const REFERENCE_SITE_OPTIONS: { id: ReferenceSourceId; label: string; desc: stri
   { id: "rekt", label: "rekt.news", desc: "전체 41페이지 탐색" },
 ];
 
-export default function AdminPage() {
-  const router = useRouter();
+export default function AiTranslatePage() {
   const [url, setUrl] = useState("");
   const [status, setStatus] = useState<Status>("idle");
   const [result, setResult] = useState<FetchResult | null>(null);
@@ -74,37 +72,24 @@ export default function AdminPage() {
     }
   }
 
-  async function handleLogout() {
-    await fetch("/api/admin-auth", { method: "DELETE" });
-    router.push("/admin-login");
-    router.refresh();
-  }
-
   const isLoading = status === "loading";
 
   return (
     <div className="mx-auto w-full max-w-3xl">
       {/* Page header */}
-      <div className="mb-10 flex items-start justify-between gap-4">
+      <div className="mb-10">
         <div>
           <span className="text-xs text-base-content/45 uppercase tracking-widest block mb-2">
-            Admin / Backoffice
+            AI translate &amp; summary
           </span>
           <h1 className="text-2xl font-bold text-base-content mb-2">
-            인시던트 데이터 수집
+            해킹사고 번역 및 요약
           </h1>
           <p className="text-sm text-base-content/65">
             보안 보고서 URL을 입력하면 AI가 내용을 분석하여 한국어 기술 문서로
-            정리한 뒤 데이터베이스에 저장합니다.
+            정리한 뒤 게시합니다.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={handleLogout}
-          className="text-xs text-base-content/45 hover:text-base-content border border-transparent hover:border-base-300 px-2 py-1 shrink-0"
-        >
-          로그아웃
-        </button>
       </div>
 
       <div className="section-divider" />
@@ -124,7 +109,7 @@ export default function AdminPage() {
             type="url"
             value={url}
             onChange={(e) => setUrl(e.target.value)}
-            placeholder="https://blocksec.com/... 또는 https://x.com/..."
+            placeholder="https://blocksec.com/..."
             required
             disabled={isLoading}
             className="input-minimal"

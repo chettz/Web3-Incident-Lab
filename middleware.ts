@@ -9,7 +9,7 @@ function needsAdminProtection(request: NextRequest): boolean {
   const { pathname } = request.nextUrl;
   if (pathname === "/api/admin-auth") return false;
   if (pathname === "/admin-login") return false;
-  if (pathname.startsWith("/admin")) return true;
+  if (pathname.startsWith("/ai-translate")) return true;
   if (pathname.startsWith("/api/fetch-incident")) return true;
   if (pathname.startsWith("/api/incidents/")) {
     const m = request.method;
@@ -30,6 +30,12 @@ function adminDeniedResponse(request: NextRequest): NextResponse {
 }
 
 export async function middleware(request: NextRequest) {
+  if (request.nextUrl.pathname === "/admin") {
+    const url = request.nextUrl.clone();
+    url.pathname = "/ai-translate";
+    return NextResponse.redirect(url);
+  }
+
   if (isAdminProtectionEnabled() && needsAdminProtection(request)) {
     const secret = process.env.ADMIN_SESSION_SECRET!.trim();
     const ok = await verifyAdminCookieFromRequest(request, secret);

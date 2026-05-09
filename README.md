@@ -44,7 +44,7 @@ http://localhost:3000 접속
 | URL | 설명 |
 |-----|------|
 | `/` | 인시던트 목록 (필터 포함) |
-| `/admin` | 백오피스 — URL 입력 → AI 분석 → DB 저장 |
+| `/ai-translate` | 백오피스 — URL 입력 → AI 분석 → DB 저장 |
 | `/api/fetch-incident` | POST API (url 파라미터) |
 
 ## API 사용법
