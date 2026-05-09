@@ -30,7 +30,7 @@ const config: Config = {
           muted: "#FCA5A5",  // red-300
         },
       },
-      typography: (theme) => {
+      typography: (theme: (key: string) => unknown) => {
         const sans = theme("fontFamily.sans") as string[];
         const fontFamily = sans.join(", ");
         return {

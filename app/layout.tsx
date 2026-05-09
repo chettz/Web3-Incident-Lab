@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { cookies } from "next/headers";
 import { ADMIN_COOKIE_NAME, shouldShowAdminNavLink } from "@/lib/admin-auth";
 import ThemeToggle from "@/components/ThemeToggle";
@@ -34,27 +35,21 @@ export default async function RootLayout({
       <body className="min-h-dvh flex flex-col">
         <header className="border-b border-base-300 bg-base-100 sticky top-0 z-50">
           <div className="max-w-5xl mx-auto px-6 h-14 flex items-center justify-between gap-4">
-            <a href="/" className="flex items-center gap-3 min-w-0 shrink">
+            <Link href="/" className="flex items-center gap-3 min-w-0 shrink">
               <span className="w-2 h-2 bg-red-600 shrink-0 dark:bg-red-400" />
               <span className="text-sm font-semibold tracking-tight text-base-content uppercase truncate">
                 Web3 Incident Lab
               </span>
-            </a>
+            </Link>
             <div className="flex items-center gap-6 shrink-0">
-              <nav className="flex items-center gap-6">
-                <a
-                  href="/"
-                  className="text-xs font-medium text-base-content/55 hover:text-base-content uppercase tracking-wider transition-colors"
-                >
+              <nav className="flex items-center gap-6" aria-label="주요 메뉴">
+                <Link href="/" className="nav-link-header">
                   Incidents
-                </a>
+                </Link>
                 {showAdminNav && (
-                  <a
-                    href="/ai-translate"
-                    className="text-xs font-medium text-base-content/55 hover:text-base-content uppercase tracking-wider transition-colors"
-                  >
+                  <Link href="/ai-translate" className="nav-link-header">
                     AI translate &amp; summary
-                  </a>
+                  </Link>
                 )}
               </nav>
               <div className="flex items-center gap-2 shrink-0">

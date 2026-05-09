@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Incident } from "@/lib/types";
+import { formatIncidentTimelineDate } from "@/lib/format-incident-date";
+import { useIncidentMutationCallbacks } from "@/hooks/useIncidentMutationCallbacks";
 import IncidentCard from "@/components/IncidentCard";
 import IncidentFilter from "@/components/IncidentFilter";
 import { TIMELINE_PAGE_SIZE } from "@/lib/incidents-query";
@@ -39,21 +41,6 @@ function TimelineSkeleton() {
       </ul>
     </div>
   );
-}
-
-function formatTimelineDate(incident: Incident): string {
-  const raw = incident.incident_date?.trim() || incident.created_at;
-  try {
-    const d = new Date(raw);
-    if (Number.isNaN(d.getTime())) return "—";
-    return d.toLocaleDateString("ko-KR", {
-      year: "numeric",
-      month: "numeric",
-      day: "numeric",
-    });
-  } catch {
-    return "—";
-  }
 }
 
 interface Props {
@@ -154,22 +141,12 @@ export default function IncidentTimeline({
     return () => ob.disconnect();
   }, [loadMore]);
 
-  const onIncidentUpdated = useCallback((patch: { id: string; hidden?: boolean }) => {
-    setItems((prev) =>
-      prev.map((i) =>
-        i.id === patch.id ? { ...i, hidden: patch.hidden ?? i.hidden } : i
-      )
-    );
-  }, []);
-
-  const onIncidentRemoved = useCallback((id: string) => {
-    setItems((prev) => prev.filter((i) => i.id !== id));
-  }, []);
+  const { onIncidentUpdated, onIncidentRemoved } = useIncidentMutationCallbacks(setItems);
 
   const incidentsStub: Incident[] = [];
 
   return (
-    <div>
+    <>
       <IncidentFilter
         selected={selected}
         onChange={handleFilterChange}
@@ -192,12 +169,16 @@ export default function IncidentTimeline({
             aria-hidden
           />
           <ul className="relative m-0 list-none p-0">
-            {items.map((incident) => (
+            {items.map((incident) => {
+              const timelineDateIso =
+                incident.incident_date?.trim() || incident.created_at || "";
+              return (
               <li
                 key={incident.id}
                 className="relative flex items-center pb-10 last:pb-2"
               >
-                <div
+                <time
+                  dateTime={timelineDateIso || undefined}
                   className={`${DATE_COL_CLASS} flex items-center justify-end self-center pr-2 sm:pr-3 text-[11px] sm:text-xs text-base-content/65 tabular-nums leading-snug`}
                   title={
                     incident.incident_date
@@ -205,8 +186,8 @@ export default function IncidentTimeline({
                       : "사고일 미입력 · 목록 정렬용 등록일"
                   }
                 >
-                  {formatTimelineDate(incident)}
-                </div>
+                  {formatIncidentTimelineDate(incident)}
+                </time>
                 <div className="relative z-[1] flex w-6 shrink-0 justify-center self-center">
                   <span
                     className="h-3 w-3 shrink-0 rounded-full border-2 border-accent bg-base-100 shadow-sm ring-[3px] ring-accent/25"
@@ -237,7 +218,8 @@ export default function IncidentTimeline({
                   </div>
                 </div>
               </li>
-            ))}
+              );
+            })}
           </ul>
 
           <div ref={sentinelRef} className="h-4 w-full" aria-hidden />
@@ -249,6 +231,6 @@ export default function IncidentTimeline({
           )}
         </div>
       )}
-    </div>
+    </>
   );
 }

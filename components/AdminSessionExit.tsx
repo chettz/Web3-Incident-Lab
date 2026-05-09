@@ -30,8 +30,7 @@ export default function AdminSessionExit() {
         text-base-content/65 hover:text-error hover:border-error/50 hover:bg-error/5
         transition-colors duration-200
         disabled:opacity-50 disabled:pointer-events-none
-        focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2
-        focus-visible:ring-offset-base-100"
+        focus:outline-none focus-ring-accent"
     >
       <svg
         width="18"

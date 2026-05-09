@@ -43,7 +43,7 @@ export async function computeAdminCookieValue(sessionSecret: string): Promise<st
   return hmacSha256Hex(sessionSecret, ADMIN_COOKIE_PAYLOAD);
 }
 
-export async function verifyAdminSessionCookieValue(
+async function verifyAdminSessionCookieValue(
   cookieValue: string | undefined,
   sessionSecret: string
 ): Promise<boolean> {

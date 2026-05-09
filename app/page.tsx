@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
-import { createClient } from "@/utils/supabase/server";
-import { createServiceClient } from "@/lib/supabase/server";
+import { createClient, createServiceClient } from "@/lib/supabase/server";
 import type { Incident } from "@/lib/types";
+import HomePageIntro from "@/components/HomePageIntro";
 import IncidentList from "@/components/IncidentList";
 import IncidentTimeline from "@/components/IncidentTimeline";
 import { getIncidentHomeLayout } from "@/lib/incident-ui-config";
@@ -68,20 +68,8 @@ export default async function HomePage() {
     );
 
     return (
-      <div>
-        <div className="mb-10">
-          <div className="flex items-center gap-2 mb-2">
-            <span className="text-xs text-base-content/45 uppercase tracking-widest">
-              Incident Database
-            </span>
-          </div>
-          <h1 className="text-2xl font-bold text-base-content mb-2">
-            Web3 Security Incidents
-          </h1>
-          <p className="text-sm text-base-content/65 max-w-xl">
-            Web3 해킹 사고를 AI가 한국어로 번역 및 요약합니다.
-          </p>
-        </div>
+      <>
+        <HomePageIntro />
 
         <div className="section-divider" />
 
@@ -100,7 +88,7 @@ export default async function HomePage() {
             canManage={canManage}
           />
         )}
-      </div>
+      </>
     );
   }
 
@@ -108,22 +96,8 @@ export default async function HomePage() {
   cleanupUnusedCategories().catch((err) => console.error("[cleanupUnusedCategories]", err));
 
   return (
-    <div>
-      <div className="mb-10">
-        <div className="flex items-center gap-2 mb-2">
-          <span className="text-xs text-base-content/45 uppercase tracking-widest">
-            Incident Database
-          </span>
-        </div>
-        <h1 className="text-2xl font-bold text-base-content mb-2">
-          Web3 Security Incidents
-        </h1>
-        <p className="text-sm text-base-content/65 max-w-xl">
-          Web3 해킹 사고를 AI가 한국어로 번역 및 요약합니다. 총{" "}
-          <strong className="text-base-content">{incidents.length}건</strong>의 해킹사고가
-          수록되어 있습니다.
-        </p>
-      </div>
+    <>
+      <HomePageIntro totalCount={incidents.length} />
 
       <div className="section-divider" />
 
@@ -136,6 +110,6 @@ export default async function HomePage() {
       ) : (
         <IncidentList incidents={incidents} canManage={canManage} />
       )}
-    </div>
+    </>
   );
 }

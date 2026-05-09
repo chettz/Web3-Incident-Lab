@@ -62,4 +62,19 @@
     @apply inline-flex items-center gap-2 border border-base-300 bg-base-100 px-4 py-2 text-sm font-medium
            text-base-content/90 hover:border-primary hover:text-base-content transition-colors duration-150;
   }
+
+  /* 포커스 링 (링크·아이콘 버튼 등 공통) */
+  .focus-ring-accent {
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-base-100;
+  }
+
+  /* 헤더 글로벌 내비 링크 */
+  .nav-link-header {
+    @apply text-xs font-medium text-base-content/55 hover:text-base-content uppercase tracking-wider transition-colors;
+  }
+
+  /* 페이지 상단 작은 라벨(Incident Database, AI translate 등) */
+  .page-eyebrow {
+    @apply text-xs text-base-content/45 uppercase tracking-widest block mb-2;
+  }
 }

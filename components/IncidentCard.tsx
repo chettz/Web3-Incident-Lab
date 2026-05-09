@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useState } from "react";
 import type { Incident } from "@/lib/types";
-import { getCategoryColor } from "@/lib/categoryColor";
+import { INCIDENT_DELETE_CONFIRM } from "@/lib/incident-constants";
+import CategoryBadge from "@/components/CategoryBadge";
 import IncidentTitle from "@/components/IncidentTitle";
 
 interface Props {
@@ -14,18 +15,6 @@ interface Props {
   canManage?: boolean;
   onIncidentUpdated?: (patch: { id: string; hidden?: boolean }) => void;
   onIncidentRemoved?: (id: string) => void;
-}
-
-function CategoryBadge({ name }: { name: string }) {
-  const { bg, text, border } = getCategoryColor(name);
-  return (
-    <span
-      className="text-sm font-medium px-2 py-0.5 rounded-sm"
-      style={{ backgroundColor: bg, color: text, border: `1px solid ${border}` }}
-    >
-      {name}
-    </span>
-  );
 }
 
 function IconEyeOff({ className }: { className?: string }) {
@@ -117,11 +106,7 @@ export default function IncidentCard({
   );
 
   const confirmAndDelete = useCallback(() => {
-    if (
-      !window.confirm(
-        "이 게시글을 삭제하시겠습니까? 삭제 후 복구할 수 없습니다."
-      )
-    ) {
+    if (!window.confirm(INCIDENT_DELETE_CONFIRM)) {
       return;
     }
     setBusy("delete");
@@ -149,7 +134,7 @@ export default function IncidentCard({
   const iconBtnBase =
     "inline-flex shrink-0 items-center justify-center p-1.5 border-0 bg-transparent rounded-md text-base-content/55 hover:text-base-content " +
     "transition-colors disabled:opacity-35 disabled:pointer-events-none " +
-    "focus:outline-none focus-visible:text-base-content focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-base-100";
+    "focus:outline-none focus-visible:text-base-content focus-ring-accent";
 
   return (
     <div
@@ -160,7 +145,7 @@ export default function IncidentCard({
           <Link
             prefetch
             href={detailHref(incident.id)}
-            className="min-w-0 flex-1 block group rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-base-100"
+            className="min-w-0 flex-1 block group rounded-sm focus-ring-accent"
           >
             <IncidentTitle
               as="h2"
@@ -212,22 +197,20 @@ export default function IncidentCard({
         <Link
           prefetch
           href={detailHref(incident.id)}
-          className="block group rounded-sm text-inherit no-underline -outline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-base-100"
+          className="block group rounded-sm text-inherit no-underline -outline-offset-2 flex flex-col gap-1.5 focus-ring-accent"
         >
-          <div className="flex flex-col gap-1.5">
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-              {incident.attack_vector ? (
-                <CategoryBadge name={incident.attack_vector} />
-              ) : (
-                <span className="text-sm text-base-content/45 dark:text-base-content/35 italic">미분류</span>
-              )}
-            </div>
-            {incident.attack_description && (
-              <p className="text-sm text-base-content/60 dark:text-base-content/45 leading-relaxed">
-                {incident.attack_description}
-              </p>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            {incident.attack_vector ? (
+              <CategoryBadge name={incident.attack_vector} />
+            ) : (
+              <span className="text-sm text-base-content/45 dark:text-base-content/35 italic">미분류</span>
             )}
           </div>
+          {incident.attack_description && (
+            <p className="text-sm text-base-content/60 dark:text-base-content/45 leading-relaxed">
+              {incident.attack_description}
+            </p>
+          )}
         </Link>
       </article>
     </div>

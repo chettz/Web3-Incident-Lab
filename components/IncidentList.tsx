@@ -1,7 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import type { Incident } from "@/lib/types";
+import { useIncidentMutationCallbacks } from "@/hooks/useIncidentMutationCallbacks";
 import IncidentCard from "./IncidentCard";
 import IncidentFilter from "./IncidentFilter";
 
@@ -18,6 +19,8 @@ export default function IncidentList({ incidents, canManage }: Props) {
     setRows(incidents);
   }, [incidents]);
 
+  const { onIncidentUpdated, onIncidentRemoved } = useIncidentMutationCallbacks(setRows);
+
   const incidentCategories = Array.from(
     new Set(rows.map((i) => i.attack_vector).filter(Boolean))
   );
@@ -27,20 +30,8 @@ export default function IncidentList({ incidents, canManage }: Props) {
       ? rows
       : rows.filter((i) => i.attack_vector === selectedVector);
 
-  const onIncidentUpdated = useCallback((patch: { id: string; hidden?: boolean }) => {
-    setRows((prev) =>
-      prev.map((i) =>
-        i.id === patch.id ? { ...i, hidden: patch.hidden ?? i.hidden } : i
-      )
-    );
-  }, []);
-
-  const onIncidentRemoved = useCallback((id: string) => {
-    setRows((prev) => prev.filter((i) => i.id !== id));
-  }, []);
-
   return (
-    <div>
+    <>
       <IncidentFilter
         selected={selectedVector}
         onChange={setSelectedVector}
@@ -66,6 +57,6 @@ export default function IncidentList({ incidents, canManage }: Props) {
           ))}
         </div>
       )}
-    </div>
+    </>
   );
 }

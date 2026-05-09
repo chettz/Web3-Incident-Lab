@@ -3,7 +3,7 @@
  */
 
 /** USD 규모 문자열 → USD 금액(숫자). 파싱 불가 시 null */
-export function parseUsdLossAmount(raw: string): number | null {
+function parseUsdLossAmount(raw: string): number | null {
   const s = raw.replace(/[,\uFF0C]/g, "").replace(/\u00a0/g, " ").trim();
   if (!s || /미확인|unknown|n\/a/i.test(s)) return null;
 
@@ -42,7 +42,7 @@ export function parseUsdLossAmount(raw: string): number | null {
 }
 
 /** Frankfurter: ECB 기준, 해당일(또는 영업일 근접) USD→KRW 레이트 */
-export async function fetchUsdToKrwRate(
+async function fetchUsdToKrwRate(
   isoDate: string | null | undefined
 ): Promise<number | null> {
   const d =
@@ -65,7 +65,7 @@ export async function fetchUsdToKrwRate(
   return null;
 }
 
-export function formatKrwApprox(won: number): string {
+function formatKrwApprox(won: number): string {
   if (!Number.isFinite(won) || won <= 0) return "";
   const trunc1 = (x: number) => Math.round(x * 10) / 10;
 
@@ -84,7 +84,7 @@ export function formatKrwApprox(won: number): string {
 }
 
 /** 제목 끝의 ` 피해` 앞에 ` (약…원)` 삽입 */
-export function appendKrwToTitle(title: string, krwLabel: string): string {
+function appendKrwToTitle(title: string, krwLabel: string): string {
   const t = title.trimEnd();
   if (!krwLabel.trim()) return title;
   if (/\(약[^)]*원\)\s*피해\s*$/.test(t)) return title;

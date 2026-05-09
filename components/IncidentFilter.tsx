@@ -27,9 +27,12 @@ export default function IncidentFilter({
   }
 
   return (
-    <div className="mb-8">
+    <section className="mb-8" aria-labelledby="incident-filter-label">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-xs text-base-content/45 uppercase tracking-wider mr-2">
+        <span
+          id="incident-filter-label"
+          className="text-xs text-base-content/45 uppercase tracking-wider mr-2"
+        >
           필터
         </span>
 
@@ -68,6 +71,6 @@ export default function IncidentFilter({
           );
         })}
       </div>
-    </div>
+    </section>
   );
 }

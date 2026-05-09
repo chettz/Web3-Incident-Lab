@@ -1,10 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import ReactMarkdown from "react-markdown";
 import type { Incident } from "@/lib/types";
-import { getCategoryColor } from "@/lib/categoryColor";
+import { INCIDENT_DELETE_CONFIRM } from "@/lib/incident-constants";
+import CategoryBadge from "@/components/CategoryBadge";
 import IncidentTitle from "@/components/IncidentTitle";
 
 interface Props {
@@ -12,18 +14,6 @@ interface Props {
   categories: string[];
   /** 관리자 세션 있음 또는 ADMIN 미설정(개발) */
   canManage: boolean;
-}
-
-function CategoryBadge({ name }: { name: string }) {
-  const { bg, text, border } = getCategoryColor(name);
-  return (
-    <span
-      className="text-sm font-medium px-2 py-0.5 rounded-sm"
-      style={{ backgroundColor: bg, color: text, border: `1px solid ${border}` }}
-    >
-      {name}
-    </span>
-  );
 }
 
 function formatDate(iso: string) {
@@ -112,31 +102,29 @@ function CategorySelectCombo({
 
   return (
     <div ref={wrapRef} className="relative group">
-      <div className="relative">
-        <input
-          id={id}
-          name="attack_vector"
-          autoComplete="off"
-          value={value}
-          placeholder={placeholder}
-          onChange={(e) => onChange(e.target.value)}
-          onFocus={() => setOpen(true)}
-          onClick={() => setOpen(true)}
-          className="input-minimal text-sm py-1.5 w-full pr-8"
-        />
-        <button
-          type="button"
-          tabIndex={-1}
-          aria-label="카테고리 목록 열기"
-          className="absolute right-1.5 top-1/2 -translate-y-1/2 p-0.5 text-base-content/50 opacity-0 group-hover:opacity-100 transition-opacity hover:text-base-content"
-          onMouseDown={(e) => {
-            e.preventDefault();
-            setOpen((o) => !o);
-          }}
-        >
-          <ChevronDownIcon />
-        </button>
-      </div>
+      <input
+        id={id}
+        name="attack_vector"
+        autoComplete="off"
+        value={value}
+        placeholder={placeholder}
+        onChange={(e) => onChange(e.target.value)}
+        onFocus={() => setOpen(true)}
+        onClick={() => setOpen(true)}
+        className="input-minimal text-sm py-1.5 w-full pr-8"
+      />
+      <button
+        type="button"
+        tabIndex={-1}
+        aria-label="카테고리 목록 열기"
+        className="absolute right-1.5 top-1/2 -translate-y-1/2 p-0.5 text-base-content/50 opacity-0 group-hover:opacity-100 transition-opacity hover:text-base-content"
+        onMouseDown={(e) => {
+          e.preventDefault();
+          setOpen((o) => !o);
+        }}
+      >
+        <ChevronDownIcon />
+      </button>
       {open && (
         <ul
           className="absolute z-30 mt-0.5 left-0 right-0 max-h-48 overflow-y-auto border border-base-300 bg-base-100 py-1 shadow-sm"
@@ -146,7 +134,7 @@ function CategorySelectCombo({
             <li className="px-2.5 py-1.5 text-sm text-base-content/45">등록된 카테고리가 없습니다.</li>
           ) : (
             listItems.map((cat) => (
-              <li key={cat} role="option">
+              <li key={cat} role="option" aria-selected={value === cat}>
                 <button
                   type="button"
                   className="w-full text-left px-2.5 py-1.5 text-sm text-base-content hover:bg-base-200 transition-colors"
@@ -237,7 +225,7 @@ export default function IncidentDetail({ incident, categories, canManage }: Prop
   }
 
   async function handleDelete() {
-    if (!window.confirm("이 게시글을 삭제하시겠습니까? 삭제 후 복구할 수 없습니다.")) return;
+    if (!window.confirm(INCIDENT_DELETE_CONFIRM)) return;
 
     setDeleting(true);
     try {
@@ -274,23 +262,25 @@ export default function IncidentDetail({ incident, categories, canManage }: Prop
 
   return (
     <div className="mx-auto w-full max-w-3xl">
-      {/* Breadcrumb */}
-      <div className="mb-8 flex items-center gap-2 text-sm text-base-content/45">
-        <a href="/" className="hover:text-base-content transition-colors">
+      <nav
+        aria-label="Breadcrumb"
+        className="mb-8 flex items-center gap-2 text-sm text-base-content/45"
+      >
+        <Link href="/" className="hover:text-base-content transition-colors">
           Incidents
-        </a>
-        <span>/</span>
+        </Link>
+        <span aria-hidden>/</span>
         <IncidentTitle
           as="span"
           title={form.title}
           lostAmount={form.lost_amount}
           className="text-base-content/70 truncate max-w-xs"
         />
-      </div>
+      </nav>
 
-      {/* Header */}
-      <div className="mb-4">
-        <div className="flex items-start justify-between gap-4 mb-1">
+      <article>
+        <header className="mb-4">
+          <div className="flex items-start justify-between gap-4 mb-1">
           {editMode ? (
             <input
               name="title"
@@ -383,7 +373,7 @@ export default function IncidentDetail({ incident, categories, canManage }: Prop
           )}
         </div>
         <p className="text-sm text-base-content/45">{formatDate(incident.created_at)}</p>
-      </div>
+      </header>
 
       {/* Meta */}
       <div className="mb-6 pb-6 border-b border-base-300">
@@ -555,6 +545,7 @@ export default function IncidentDetail({ incident, categories, canManage }: Prop
           {incident.original_url}
         </a>
       </div>
+      </article>
     </div>
   );
 }

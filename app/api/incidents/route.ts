@@ -1,7 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { cookies } from "next/headers";
-import { createClient } from "@/utils/supabase/server";
-import { createServiceClient } from "@/lib/supabase/server";
+import { createClient, createServiceClient } from "@/lib/supabase/server";
 import { ADMIN_COOKIE_NAME, hasAdminSession } from "@/lib/admin-auth";
 import { fetchIncidentsPage, TIMELINE_PAGE_SIZE } from "@/lib/incidents-query";
 

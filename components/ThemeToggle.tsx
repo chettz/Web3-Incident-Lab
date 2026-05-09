@@ -36,8 +36,7 @@ export default function ThemeToggle() {
       onClick={toggle}
       className="relative shrink-0 h-7 w-12 rounded-full border border-base-300 bg-base-200
         transition-colors duration-200
-        focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2
-        focus-visible:ring-offset-base-100"
+        focus:outline-none focus-ring-accent"
     >
       <span
         className="pointer-events-none absolute left-0.5 top-0.5 flex h-5 w-5 items-center justify-center rounded-full

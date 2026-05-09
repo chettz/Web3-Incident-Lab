@@ -5,7 +5,7 @@
  *
  * `NEXT_PUBLIC_INCIDENT_HOME_LAYOUT=timeline` 로 활성화합니다.
  */
-export type IncidentHomeLayoutMode = "classic" | "timeline";
+type IncidentHomeLayoutMode = "classic" | "timeline";
 
 export function getIncidentHomeLayout(): IncidentHomeLayoutMode {
   const v = process.env.NEXT_PUBLIC_INCIDENT_HOME_LAYOUT?.trim().toLowerCase();
