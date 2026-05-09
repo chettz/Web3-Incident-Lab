@@ -82,7 +82,7 @@ export default function AdminPage() {
   const isLoading = status === "loading";
 
   return (
-    <div className="max-w-2xl mx-auto w-full">
+    <div className="mx-auto w-full max-w-3xl">
       {/* Page header */}
       <div className="mb-10 flex items-start justify-between gap-4">
         <div>
