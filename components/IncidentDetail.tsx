@@ -339,31 +339,31 @@ export default function IncidentDetail({ incident, categories, canManage }: Prop
                   </button>
                   {postMenuOpen && (
                     <div
-                      className="absolute right-0 top-full mt-1 z-40 min-w-[10rem] border border-base-300 bg-base-100 py-1 shadow-sm"
+                      className="absolute right-0 top-full mt-0.5 z-40 inline-block border border-base-300 bg-base-100 p-0 shadow-sm"
                       role="menu"
                     >
                       <button
                         type="button"
                         role="menuitem"
-                        className="w-full text-left px-3 py-2 text-sm text-base-content hover:bg-base-300 transition-colors"
+                        className="block w-fit whitespace-nowrap px-3 py-2 text-left text-xs text-base-content hover:bg-base-300 transition-colors"
                         onClick={() => {
                           setPostMenuOpen(false);
                           setEditing(true);
                         }}
                       >
-                        수정하기
+                        수정
                       </button>
                       <button
                         type="button"
                         role="menuitem"
                         disabled={deleting}
-                        className="w-full text-left px-3 py-2 text-sm text-error hover:bg-error/10 transition-colors disabled:opacity-50"
+                        className="block w-fit whitespace-nowrap px-3 py-2 text-left text-xs text-error hover:bg-error/10 transition-colors disabled:opacity-50"
                         onClick={() => {
                           setPostMenuOpen(false);
                           void handleDelete();
                         }}
                       >
-                        {deleting ? "삭제 중…" : "삭제하기"}
+                        {deleting ? "삭제 중…" : "삭제"}
                       </button>
                     </div>
                   )}

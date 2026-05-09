@@ -80,7 +80,7 @@ export default function AiTranslatePage() {
       <header className="mb-10">
         <span className="page-eyebrow">AI translate &amp; summary</span>
         <h1 className="text-2xl font-bold text-base-content mb-2">
-          해킹사고 번역 및 요약
+          해킹 사고 번역 및 요약
         </h1>
         <p className="text-sm text-base-content/65">
           보안 보고서 URL을 입력하면 AI가 내용을 분석하여 한국어 기술 문서로
@@ -162,7 +162,7 @@ export default function AiTranslatePage() {
               AI 번역 및 요약 중...
             </>
           ) : (
-            "해킹사고 번역 및 요약"
+            "해킹 사고 번역 및 요약"
           )}
         </button>
       </form>

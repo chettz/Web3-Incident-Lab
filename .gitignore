@@ -60,3 +60,16 @@ coverage/
 *.key
 id_rsa
 *.p12
+
+# 로컬 컨텍스트·비밀 메모 (URL/키 노출 금지 — GitHub에 올리지 말 것)
+context.md
+
+# Cursor Agent 스킬 설치본·잠금 (재설치 가능, 저장소 부피·머신별)
+.agents/
+skills-lock.json
+
+# 로컬 기획/시나리오 메모 (필요 시에만 수동으로 커밋)
+website_scenario.md
+
+# Supabase CLI 로컬 상태(도입 시)
+**/supabase/.temp/

@@ -197,7 +197,7 @@ export default function IncidentCard({
         <Link
           prefetch
           href={detailHref(incident.id)}
-          className="block group rounded-sm text-inherit no-underline -outline-offset-2 flex flex-col gap-1.5 focus-ring-accent"
+          className="block group rounded-sm text-inherit no-underline -outline-offset-2 flex flex-col gap-3 focus-ring-accent"
         >
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             {incident.attack_vector ? (
