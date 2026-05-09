@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import ReactMarkdown from "react-markdown";
 import type { Incident } from "@/lib/types";
@@ -26,13 +26,143 @@ function CategoryBadge({ name }: { name: string }) {
 }
 
 function formatDate(iso: string) {
-  return new Date(iso).toLocaleDateString("ko-KR", {
+  const d = new Date(iso);
+  const formatted = d.toLocaleDateString("ko-KR", {
+    timeZone: "Asia/Seoul",
     year: "numeric",
     month: "long",
     day: "numeric",
     hour: "2-digit",
     minute: "2-digit",
+    hour12: true,
   });
+  // 서버(Node ICU)와 브라우저 ICU가 같은 ko-KR이라도 "오후" vs "PM"처럼 달라져 hydration 불일치가 남
+  return formatted.replace(/\bAM\b/gi, "오전").replace(/\bPM\b/gi, "오후");
+}
+
+function ChevronDownIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      className={className}
+      aria-hidden
+    >
+      <path d="M7 10l5 5 5-5H7z" />
+    </svg>
+  );
+}
+
+function KebabVerticalIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      className={className}
+      aria-hidden
+    >
+      <circle cx="12" cy="5" r="2" />
+      <circle cx="12" cy="12" r="2" />
+      <circle cx="12" cy="19" r="2" />
+    </svg>
+  );
+}
+
+/** DB 카테고리 목록에서 선택; 입력으로 필터·직접 입력 가능 */
+function CategorySelectCombo({
+  id,
+  value,
+  categories,
+  onChange,
+  placeholder,
+}: {
+  id: string;
+  value: string;
+  categories: string[];
+  onChange: (next: string) => void;
+  placeholder: string;
+}) {
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    function handleDocDown(e: MouseEvent) {
+      if (wrapRef.current?.contains(e.target as Node)) return;
+      setOpen(false);
+    }
+    document.addEventListener("mousedown", handleDocDown);
+    return () => document.removeEventListener("mousedown", handleDocDown);
+  }, []);
+
+  // 드롭다운에는 항상 DB 전체 목록을 보여준다.
+  // (입력값 전체로 c.includes(q)를 하면, 저장값이 길거나 다른 카테고리명이면 목록이 비거나 하나만 남음)
+  const listItems = categories;
+
+  function pick(cat: string) {
+    onChange(cat);
+    setOpen(false);
+  }
+
+  return (
+    <div ref={wrapRef} className="relative group">
+      <div className="relative">
+        <input
+          id={id}
+          name="attack_vector"
+          autoComplete="off"
+          value={value}
+          placeholder={placeholder}
+          onChange={(e) => onChange(e.target.value)}
+          onFocus={() => setOpen(true)}
+          onClick={() => setOpen(true)}
+          className="input-minimal text-xs py-1.5 w-full pr-8"
+        />
+        <button
+          type="button"
+          tabIndex={-1}
+          aria-label="카테고리 목록 열기"
+          className="absolute right-1.5 top-1/2 -translate-y-1/2 p-0.5 text-base-content/50 opacity-0 group-hover:opacity-100 transition-opacity hover:text-base-content"
+          onMouseDown={(e) => {
+            e.preventDefault();
+            setOpen((o) => !o);
+          }}
+        >
+          <ChevronDownIcon />
+        </button>
+      </div>
+      {open && (
+        <ul
+          className="absolute z-30 mt-0.5 left-0 right-0 max-h-48 overflow-y-auto border border-base-300 bg-base-100 py-1 shadow-sm"
+          role="listbox"
+        >
+          {listItems.length === 0 ? (
+            <li className="px-2.5 py-1.5 text-xs text-base-content/45">등록된 카테고리가 없습니다.</li>
+          ) : (
+            listItems.map((cat) => (
+              <li key={cat} role="option">
+                <button
+                  type="button"
+                  className="w-full text-left px-2.5 py-1.5 text-xs text-base-content hover:bg-base-200 transition-colors"
+                  onMouseDown={(e) => {
+                    e.preventDefault();
+                    pick(cat);
+                  }}
+                >
+                  {cat}
+                </button>
+              </li>
+            ))
+          )}
+        </ul>
+      )}
+    </div>
+  );
 }
 
 export default function IncidentDetail({ incident, categories, canManage }: Props) {
@@ -41,12 +171,28 @@ export default function IncidentDetail({ incident, categories, canManage }: Prop
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [postMenuOpen, setPostMenuOpen] = useState(false);
+  const postMenuRef = useRef<HTMLDivElement>(null);
 
   const editMode = canManage && editing;
 
   useEffect(() => {
     if (!canManage) setEditing(false);
   }, [canManage]);
+
+  useEffect(() => {
+    if (editing) setPostMenuOpen(false);
+  }, [editing]);
+
+  useEffect(() => {
+    if (!postMenuOpen) return;
+    function handleDocDown(e: MouseEvent) {
+      if (postMenuRef.current?.contains(e.target as Node)) return;
+      setPostMenuOpen(false);
+    }
+    document.addEventListener("mousedown", handleDocDown);
+    return () => document.removeEventListener("mousedown", handleDocDown);
+  }, [postMenuOpen]);
 
   const [form, setForm] = useState({
     title: incident.title,
@@ -181,21 +327,48 @@ export default function IncidentDetail({ incident, categories, canManage }: Prop
                   </button>
                 </>
               ) : (
-                <>
+                <div ref={postMenuRef} className="relative shrink-0">
                   <button
-                    onClick={handleDelete}
-                    disabled={deleting}
-                    className="text-xs px-3 py-1.5 border border-error/35 text-error hover:border-error/60 hover:bg-error/10 transition-colors disabled:opacity-50"
+                    type="button"
+                    aria-label="게시글 메뉴"
+                    aria-expanded={postMenuOpen}
+                    aria-haspopup="true"
+                    onClick={() => setPostMenuOpen((o) => !o)}
+                    className="p-1.5 rounded border border-transparent text-base-content/60 hover:text-base-content hover:bg-base-200 hover:border-base-300 transition-colors"
                   >
-                    {deleting ? "삭제 중..." : "삭제"}
+                    <KebabVerticalIcon />
                   </button>
-                  <button
-                    onClick={() => setEditing(true)}
-                    className="btn-outline-minimal text-xs px-3 py-1.5"
-                  >
-                    수정
-                  </button>
-                </>
+                  {postMenuOpen && (
+                    <div
+                      className="absolute right-0 top-full mt-1 z-40 min-w-[10rem] border border-base-300 bg-base-100 py-1 shadow-sm"
+                      role="menu"
+                    >
+                      <button
+                        type="button"
+                        role="menuitem"
+                        className="w-full text-left px-3 py-2 text-xs text-base-content hover:bg-base-300 transition-colors"
+                        onClick={() => {
+                          setPostMenuOpen(false);
+                          setEditing(true);
+                        }}
+                      >
+                        수정하기
+                      </button>
+                      <button
+                        type="button"
+                        role="menuitem"
+                        disabled={deleting}
+                        className="w-full text-left px-3 py-2 text-xs text-error hover:bg-error/10 transition-colors disabled:opacity-50"
+                        onClick={() => {
+                          setPostMenuOpen(false);
+                          void handleDelete();
+                        }}
+                      >
+                        {deleting ? "삭제 중…" : "삭제하기"}
+                      </button>
+                    </div>
+                  )}
+                </div>
               )}
             </div>
           )}
@@ -206,40 +379,51 @@ export default function IncidentDetail({ incident, categories, canManage }: Prop
       {/* Meta */}
       <div className="mb-6 pb-6 border-b border-base-300">
         {editMode ? (
-          <div className="flex flex-wrap items-start gap-x-6 gap-y-3">
-            <div className="flex items-center gap-2">
-              <label className="text-xs text-base-content/60 uppercase tracking-wider w-20 shrink-0">카테고리</label>
-              <input
-                list="attack-vector-suggestions"
-                name="attack_vector"
+          <div className="flex flex-col gap-3">
+            <div>
+              <label
+                htmlFor="edit-attack-vector"
+                className="block text-xs font-bold text-base-content/60 uppercase tracking-wider mb-1.5"
+              >
+                카테고리
+              </label>
+              <CategorySelectCombo
+                id="edit-attack-vector"
                 value={form.attack_vector}
-                onChange={handleChange}
+                categories={categories}
+                onChange={(attack_vector) => setForm((prev) => ({ ...prev, attack_vector }))}
                 placeholder="DB 카테고리 선택 또는 입력"
-                className="input-minimal text-xs py-1 w-52"
               />
-              <datalist id="attack-vector-suggestions">
-                {categories.map((cat) => (
-                  <option key={cat} value={cat} />
-                ))}
-              </datalist>
             </div>
-            <div className="flex items-center gap-2">
-              <label className="text-xs text-base-content/60 uppercase tracking-wider w-20 shrink-0">취약점 세부 설명</label>
+            <div>
+              <label
+                htmlFor="edit-attack-description"
+                className="block text-xs font-bold text-base-content/60 uppercase tracking-wider mb-1.5"
+              >
+                취약점 세부 설명
+              </label>
               <input
+                id="edit-attack-description"
                 name="attack_description"
                 value={form.attack_description}
                 onChange={handleChange}
                 placeholder="AI가 분석한 공격 기법 설명"
-                className="input-minimal text-xs py-1 w-80"
+                className="input-minimal text-xs py-1.5 w-full"
               />
             </div>
-            <div className="flex items-center gap-2">
-              <label className="text-xs text-base-content/60 uppercase tracking-wider w-20 shrink-0">피해액</label>
+            <div>
+              <label
+                htmlFor="edit-lost-amount"
+                className="block text-xs font-bold text-base-content/60 uppercase tracking-wider mb-1.5"
+              >
+                피해액
+              </label>
               <input
+                id="edit-lost-amount"
                 name="lost_amount"
                 value={form.lost_amount}
                 onChange={handleChange}
-                className="input-minimal text-xs py-1 w-32"
+                className="input-minimal text-xs py-1.5 w-full"
                 placeholder="예: $4.8M"
               />
             </div>

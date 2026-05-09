@@ -8,6 +8,9 @@ export const metadata: Metadata = {
   title: "Web3 Incident Lab",
   description:
     "Web3 해킹 사고를 AI가 한국어로 번역·요약하여 제공",
+  icons: {
+    icon: "/favicon.svg",
+  },
 };
 
 const themeInitScript = `(function(){try{var t=localStorage.getItem('web3sec-theme');if(t==='web3sec-dark'||t==='web3sec')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();`;

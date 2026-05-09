@@ -38,7 +38,7 @@ const config: Config = {
           "accent-content": "#FFFFFF",
           neutral: "#374151",
           "neutral-content": "#F9FAFB",
-          "base-100": "#FFFFFF",
+          "base-100": "#FAFAF8",
           "base-200": "#F9FAFB",
           "base-300": "#F3F4F6",
           "base-content": "#111111",
