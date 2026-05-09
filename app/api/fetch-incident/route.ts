@@ -190,7 +190,6 @@ function extractArticleTextWithAddressLinks(html: string, pageUrl: string): stri
  */
 async function scrapeText(url: string): Promise<string> {
   if (needsJina(url)) {
-    console.log(`[scrape] Jina AI Reader 사용: ${url}`);
     return fetchViaJina(url);
   }
 
@@ -390,7 +389,6 @@ async function searchRektNews(protocolName: string): Promise<FoundArticle | null
     try {
       const text = await fetchViaJina(directUrl, 10_000);
       if (text.length > 300 && text.toLowerCase().includes(keyword)) {
-        console.log(`[rekt] 직접 URL 히트: ${directUrl}`);
         return { site: "rekt.news", url: directUrl, title: slug, text: text.slice(0, 8000) };
       }
     } catch {
@@ -417,11 +415,9 @@ async function searchRektNews(protocolName: string): Promise<FoundArticle | null
 
     for (const result of batchResults) {
       if (result.status !== "fulfilled") continue;
-      const { pageNum, text } = result.value;
+      const { text } = result.value;
 
       if (!text.toLowerCase().includes(keyword)) continue;
-
-      console.log(`[rekt] 목록 페이지 ${pageNum}에서 프로토콜 발견`);
 
       // 기사 URL 추출
       const articleUrl = extractRektArticleUrl(text, protocolName);
@@ -442,7 +438,6 @@ async function searchRektNews(protocolName: string): Promise<FoundArticle | null
     }
   }
 
-  console.log(`[rekt] "${protocolName}" 관련 글 없음`);
   return null;
 }
 
@@ -607,14 +602,9 @@ export async function POST(req: NextRequest) {
 
     const protocolResult = await extractProtocolName(primaryText);
     const protocolName = protocolResult.name;
-    console.log(`[fetch-incident] 프로토콜명: "${protocolName}"`);
 
     // 3. 레퍼런스 탐색
     const references = await gatherReferenceSources(protocolName, selectedSources);
-    console.log(
-      `[fetch-incident] 레퍼런스 수집: ${references.length}건`,
-      references.map((r) => r.site)
-    );
 
     // 4. 종합 AI 분석
     let aiResult: AIResult;
@@ -628,10 +618,6 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    console.log(
-      `[fetch-incident] attack_vector="${aiResult.attack_vector}" desc="${aiResult.attack_vector_description}"`
-    );
-
     let resolvedTitle = aiResult.title;
     try {
       resolvedTitle = await enrichIncidentTitle(
@@ -639,8 +625,8 @@ export async function POST(req: NextRequest) {
         aiResult.lost_amount,
         aiResult.incident_date ?? null
       );
-    } catch (err) {
-      console.warn("[fetch-incident] 제목 한화 보강 실패:", err);
+    } catch {
+      /* 한화 보강 실패 시 원 제목 유지 */
     }
 
     // 5. 토큰 합산 및 비용 계산
@@ -649,10 +635,6 @@ export async function POST(req: NextRequest) {
     const costUsd =
       calcCost("gpt-4.1-nano", protocolResult.tokensInput, protocolResult.tokensOutput) +
       calcCost("gpt-4.1",      aiResult.tokensInput,      aiResult.tokensOutput);
-
-    console.log(
-      `[fetch-incident] 토큰: 입력 ${totalInput} / 출력 ${totalOutput} / 비용 $${costUsd.toFixed(6)}`
-    );
 
     // 6. Supabase insert
     const payload: IncidentInsert = {

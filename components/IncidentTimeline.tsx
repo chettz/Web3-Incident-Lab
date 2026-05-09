@@ -10,6 +10,9 @@ import { TIMELINE_PAGE_SIZE } from "@/lib/incidents-query";
 
 const DATE_COL_CLASS = "w-[5.25rem] sm:w-24 shrink-0";
 
+/** 타임라인 필터는 `categoryCounts`로 개수를 쓰므로 빈 배열만 전달 — 매 렌더 새 배열 참조 방지 */
+const EMPTY_INCIDENTS: Incident[] = [];
+
 function TimelineSkeleton() {
   return (
     <div className="relative" aria-busy>
@@ -65,6 +68,11 @@ export default function IncidentTimeline({
   const [loadingFilter, setLoadingFilter] = useState(false);
   const [hasUserChangedFilter, setHasUserChangedFilter] = useState(false);
   const sentinelRef = useRef<HTMLDivElement | null>(null);
+  const itemsRef = useRef<Incident[]>(initialItems);
+
+  useEffect(() => {
+    itemsRef.current = items;
+  }, [items]);
 
   function handleFilterChange(value: string) {
     setHasUserChangedFilter(true);
@@ -110,7 +118,7 @@ export default function IncidentTimeline({
     try {
       const params = new URLSearchParams({
         limit: String(TIMELINE_PAGE_SIZE),
-        offset: String(items.length),
+        offset: String(itemsRef.current.length),
         attack_vector: selected,
       });
       const res = await fetch(`/api/incidents?${params}`);
@@ -123,7 +131,7 @@ export default function IncidentTimeline({
     } finally {
       setLoadingMore(false);
     }
-  }, [hasMore, items.length, loadingFilter, loadingMore, selected]);
+  }, [hasMore, loadingFilter, loadingMore, selected]);
 
   useEffect(() => {
     const el = sentinelRef.current;
@@ -143,8 +151,6 @@ export default function IncidentTimeline({
 
   const { onIncidentUpdated, onIncidentRemoved } = useIncidentMutationCallbacks(setItems);
 
-  const incidentsStub: Incident[] = [];
-
   return (
     <>
       <IncidentFilter
@@ -152,7 +158,7 @@ export default function IncidentTimeline({
         onChange={handleFilterChange}
         total={totalCount}
         categories={categories}
-        incidents={incidentsStub}
+        incidents={EMPTY_INCIDENTS}
         categoryCounts={categoryCounts}
       />
 
