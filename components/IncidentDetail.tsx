@@ -8,6 +8,12 @@ import type { Incident } from "@/lib/types";
 import { INCIDENT_DELETE_CONFIRM } from "@/lib/incident-constants";
 import CategoryBadge from "@/components/CategoryBadge";
 import IncidentTitle from "@/components/IncidentTitle";
+import IncidentMarkdownEditor from "@/components/IncidentMarkdownEditor";
+import {
+  incidentFormDraftKey,
+  parseIncidentFormDraft,
+  STACKEDIT_RESUME_EDIT_KEY,
+} from "@/lib/incident-edit-storage";
 
 interface Props {
   incident: Incident;
@@ -156,7 +162,17 @@ function CategorySelectCombo({
 
 export default function IncidentDetail({ incident, categories, canManage }: Props) {
   const router = useRouter();
+
+  const [form, setForm] = useState(() => ({
+    title: incident.title,
+    lost_amount: incident.lost_amount,
+    attack_vector: incident.attack_vector,
+    attack_description: incident.attack_description ?? "",
+    summary_kr: incident.summary_kr,
+  }));
+
   const [editing, setEditing] = useState(false);
+
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
@@ -183,13 +199,39 @@ export default function IncidentDetail({ incident, categories, canManage }: Prop
     return () => document.removeEventListener("mousedown", handleDocDown);
   }, [postMenuOpen]);
 
-  const [form, setForm] = useState({
-    title: incident.title,
-    lost_amount: incident.lost_amount,
-    attack_vector: incident.attack_vector,
-    attack_description: incident.attack_description ?? "",
-    summary_kr: incident.summary_kr,
-  });
+  useEffect(() => {
+    if (!canManage) return;
+
+    try {
+      const resumeId = sessionStorage.getItem(STACKEDIT_RESUME_EDIT_KEY);
+      if (resumeId !== incident.id) return;
+
+      const raw = sessionStorage.getItem(incidentFormDraftKey(incident.id));
+      if (raw) {
+        const parsed = parseIncidentFormDraft(raw);
+        if (parsed) setForm(parsed);
+      }
+      setEditing(true);
+    } catch {
+      /* noop */
+    }
+
+    const t = window.setTimeout(() => {
+      try {
+        if (
+          sessionStorage.getItem(STACKEDIT_RESUME_EDIT_KEY) !== incident.id
+        ) {
+          return;
+        }
+        sessionStorage.removeItem(STACKEDIT_RESUME_EDIT_KEY);
+        sessionStorage.removeItem(incidentFormDraftKey(incident.id));
+      } catch {
+        /* noop */
+      }
+    }, 0);
+
+    return () => window.clearTimeout(t);
+  }, [canManage, incident.id]);
 
   function handleChange(
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
@@ -456,20 +498,38 @@ export default function IncidentDetail({ incident, categories, canManage }: Prop
       {/* Body */}
       {editMode ? (
         <div>
-          <label className="block text-sm font-medium text-base-content/60 uppercase tracking-wider mb-2">
-            본문 (마크다운 지원)
-          </label>
-          <textarea
-            name="summary_kr"
+          <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2 mb-2">
+            <label
+              id="incident-body-label"
+              className="block text-sm font-medium text-base-content/60 uppercase tracking-wider min-w-[8rem]"
+            >
+              본문 (마크다운)
+            </label>
+            <button
+              type="button"
+              className="btn-minimal whitespace-nowrap shrink-0 ml-auto"
+              onClick={() => {
+                try {
+                  sessionStorage.setItem(
+                    incidentFormDraftKey(incident.id),
+                    JSON.stringify(form),
+                  );
+                  router.push(`/incidents/${incident.id}/markdown-edit`);
+                } catch {
+                  alert("브라우저 저장소에 접근하지 못했습니다.");
+                }
+              }}
+            >
+              StackEdit에서 편집
+            </button>
+          </div>
+          <IncidentMarkdownEditor
             value={form.summary_kr}
-            onChange={handleChange}
-            rows={24}
-            className="input-minimal font-mono text-base leading-relaxed resize-y"
-            placeholder="## 1. 핵심 원인&#10;...&#10;&#10;## 2. 공격 시나리오&#10;...&#10;&#10;## 3. 피해 규모 및 사후 대응&#10;..."
+            onChange={(next) =>
+              setForm((prev) => ({ ...prev, summary_kr: next }))
+            }
+            placeholder={`## 1. 핵심 원인\n...\n\n## 2. 공격 시나리오\n...\n\n## 3. 피해 규모 및 사후 대응\n...`}
           />
-          <p className="mt-1.5 text-sm text-base-content/45">
-            ## 헤더, **굵게**, `코드`, - 목록 등 마크다운 문법을 사용할 수 있습니다.
-          </p>
         </div>
       ) : (
         <div
